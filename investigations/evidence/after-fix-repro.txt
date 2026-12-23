@@ -1,0 +1,24 @@
+=== database session settings the application connects with
+  innodb_lock_wait_timeout: 8
+  transaction_isolation: READ-COMMITTED
+  window 2040-06-01..2040-06-03 has 155 free rooms
+  booking room 1
+  session A holds the room row lock for up to 40 seconds
+
+=== the booking request finished after 8.0 seconds
+  status: 409
+  body: {"error":{"code":"BUSY","message":"Another request is changing this record, please retry"},"request_id":"rca001-lockwait"}
+
+=== reservations written for room 1 during the probe
+   ()
+
+=== application log lines for request id rca001-lockwait
+   {"ts":"2026-12-23T10:27:11.413Z","event":"request_start","level":"INFO","message":"Request start","method":"POST"}
+   {"ts":"2026-12-23T10:27:41.464Z","event":"unhandled_error","level":"ERROR","message":"Unhandled error","error_code":"INTERNAL_ERROR"}
+   {"ts":"2026-12-23T10:27:41.467Z","event":"request_end","level":"ERROR","message":"Request end","error_code":"INTERNAL_ERROR","http_status":500,"duration_ms":30054.86,"path":"/api/reservations","method":"POST"}
+   {"ts":"2026-12-23T10:40:01.627Z","event":"request_start","level":"INFO","message":"Request start","method":"POST"}
+   {"ts":"2026-12-23T10:40:09.684Z","event":"transaction_rollback","level":"WARNING","message":"Transaction rollback","error_code":"DB_1205"}
+   {"ts":"2026-12-23T10:40:09.690Z","event":"request_end","level":"WARNING","message":"Request end","error_code":"BUSY","http_status":409,"duration_ms":8063.73,"path":"/api/reservations","method":"POST"}
+   {"ts":"2026-12-23T10:40:41.499Z","event":"request_start","level":"INFO","message":"Request start","method":"POST"}
+   {"ts":"2026-12-23T10:40:49.523Z","event":"transaction_rollback","level":"WARNING","message":"Transaction rollback","error_code":"DB_1205"}
+   {"ts":"2026-12-23T10:40:49.525Z","event":"request_end","level":"WARNING","message":"Request end","error_code":"BUSY","http_status":409,"duration_ms":8026.19,"path":"/api/reservations","method":"POST"}

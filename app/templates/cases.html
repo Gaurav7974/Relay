@@ -1,0 +1,25 @@
+<div class="tabs">
+{% for n in case_ids %}
+<a href="?case={{n}}" {% if case==n %}aria-current="page"{% endif %}>{{n}}</a>
+{% endfor %}
+</div>
+
+<div class="casegrid" data-case="{{case}}">
+<section class="panel">
+<div class="bar"><h2>{{case}}</h2><small id="saved">Local draft</small></div>
+{% for section, fields in case_sections %}
+<details {% if loop.first %}open{% endif %}>
+<summary>{{section}}</summary>
+{% for field in fields %}
+<label>{{field}}<textarea rows="3" name="{{field}}"></textarea></label>
+{% endfor %}
+</details>
+{% endfor %}
+</section>
+
+<section class="panel">
+<div class="bar"><h2>Saved evidence</h2>{{icon('pin')}}</div>
+<div id="evidence"></div>
+<p class="pad">Use the bookmark beside a booking, payment, log line or trace. Export a copy before clearing browser storage.</p>
+</section>
+</div>

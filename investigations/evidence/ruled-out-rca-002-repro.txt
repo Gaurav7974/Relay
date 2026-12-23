@@ -1,0 +1,101 @@
+
+--- same key twice
+{
+  "booking": 187,
+  "first": [
+    200,
+    89
+  ],
+  "second": [
+    200,
+    89
+  ]
+}
+
+--- same key, different case
+{
+  "booking": 188,
+  "lower": [
+    200,
+    90
+  ],
+  "upper": [
+    409,
+    null
+  ],
+  "upper_error": {
+    "code": "PAYMENT_BLOCKED",
+    "message": "Check the existing booking and payment status"
+  }
+}
+
+--- six concurrent requests, one key
+{
+  "booking": 189,
+  "results": [
+    [
+      409,
+      0
+    ],
+    [
+      409,
+      1
+    ],
+    [
+      409,
+      2
+    ],
+    [
+      200,
+      3
+    ],
+    [
+      409,
+      4
+    ],
+    [
+      409,
+      5
+    ]
+  ]
+}
+
+--- four concurrent requests, four keys
+{
+  "booking": 190,
+  "results": [
+    [
+      409,
+      0
+    ],
+    [
+      200,
+      1
+    ],
+    [
+      409,
+      2
+    ],
+    [
+      409,
+      3
+    ]
+  ]
+}
+
+--- second key after the first attempt
+{
+  "booking": 191,
+  "first": [
+    200,
+    93
+  ],
+  "second": [
+    409,
+    null
+  ],
+  "second_error": {
+    "code": "PAYMENT_BLOCKED",
+    "message": "Check the existing booking and payment status"
+  }
+}

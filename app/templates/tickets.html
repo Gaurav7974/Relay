@@ -1,0 +1,86 @@
+{% from 'ui.html' import icon,badge,options,pager,pin with context %}
+{% if t is defined %}
+<section class="panel"><div class="bar"><h2>{{t.title}}</h2>{{badge(t.status)}}</div>
+<div class="facts">
+<div>Priority<strong>{{badge(t.priority)}}</strong></div>
+<div>Category<strong>{{t.category}}</strong></div>
+<div>Owner<strong>{{t.owner}}</strong></div>
+<div>Reported by<strong>{{t.reporter}}</strong></div>
+</div>
+{% if warning %}<div class="warning" role="alert">{{warning}} · {{code}}</div>{% endif %}
+<div class="scroll"><table><tbody>
+<tr><th>Ticket reference</th><td><code>{{t.ticket_ref}}</code> · #{{t.id}}</td></tr>
+<tr><th>Reported complaint</th><td class="wrap">{{t.description}}</td></tr>
+<tr><th>Linked booking</th><td>{% if t.linked_reservation %}<a href="/reservations/{{t.linked_reservation.id}}">{{t.linked_reservation.booking_ref}}</a> · {{t.linked_reservation.first_name}} {{t.linked_reservation.last_name}} · {{t.linked_reservation.status}}{% else %}Not linked{% endif %}</td></tr>
+<tr><th>Created</th><td>{{t.created_at}} UTC</td></tr>
+<tr><th>First response</th><td>{{t.first_response_at ~ ' UTC' if t.first_response_at else 'Not recorded'}}</td></tr>
+<tr><th>Resolved</th><td>{{t.resolved_at ~ ' UTC' if t.resolved_at else 'Not recorded'}}</td></tr>
+<tr><th>Closed</th><td>{{t.closed_at ~ ' UTC' if t.closed_at else 'Not recorded'}}</td></tr>
+</tbody></table></div>
+{{pin('Ticket '~t.ticket_ref~' · '~t.priority~' · '~t.category~' · '~t.status~' · SLA '~t.sla.overall_state~' · created '~t.created_at~' UTC')}}
+</section>
+<section class="panel"><div class="bar"><h2>SLA deadlines</h2><small>Calendar time · clock starts at creation</small></div>
+<div class="facts">
+<div>First response due<strong>{{t.sla.response_due.strftime('%d %b %Y %H:%M')}} UTC</strong>{{badge(t.sla.response_state)}}</div>
+<div>Resolution due<strong>{{t.sla.resolution_due.strftime('%d %b %Y %H:%M')}} UTC</strong>{{badge(t.sla.resolution_state)}}</div>
+<div>Overall<strong>{{badge(t.sla.overall_state)}}</strong></div>
+</div>
+<div class="scroll"><table><tr><th>Target</th><th>Allowed</th><th>Time left</th></tr>
+<tr><td>First response</td><td>{{t.sla.response_target_minutes}} minutes</td><td>{{t.sla.response_minutes_left}} minutes</td></tr>
+<tr><td>Resolution</td><td>{{t.sla.resolution_target_minutes}} minutes</td><td>{{t.sla.resolution_minutes_left}} minutes</td></tr>
+</table></div></section>
+<section class="panel"><div class="bar"><h2>Activity timeline</h2><small>{{t.events|length}} recorded events · history is never overwritten</small></div>
+<div class="timeline">
+{% for e in t.events %}<div><time>{{e.created_at}} UTC</time><b>{{e.author}}</b> {{badge(e.event_type)}}<br>{{e.note}}</div>
+{% else %}<div>No events recorded.</div>{% endfor %}
+</div></section>
+{% if not demo %}
+<section class="panel pad"><h2>Work on this ticket</h2>
+<div class="fields">
+<form method="post" action="/tickets/{{t.id}}"><input type="hidden" name="action" value="note">
+<label>Author<input name="author" value="Support" maxlength="120" required></label>
+<label>Work note<textarea name="note" rows="3" required placeholder="What was checked and what was found"></textarea></label>
+<button>Add work note</button></form>
+<form method="post" action="/tickets/{{t.id}}"><input type="hidden" name="action" value="status">
+<label>Status<select name="status">{% for s in statuses %}<option {% if s==t.status %}selected{% endif %}>{{s}}</option>{% endfor %}</select></label>
+<button class="secondary">Change status</button></form>
+<form method="post" action="/tickets/{{t.id}}"><input type="hidden" name="action" value="priority">
+<label>Priority<select name="priority">{% for p in priorities %}<option {% if p==t.priority %}selected{% endif %}>{{p}}</option>{% endfor %}</select></label>
+<button class="secondary">Change priority</button></form>
+<form method="post" action="/tickets/{{t.id}}"><input type="hidden" name="action" value="escalate">
+<label>Escalation note<textarea name="note" rows="3" required placeholder="Environment, steps, expected, actual, evidence, severity"></textarea></label>
+<button class="escalate">Escalate to engineering</button></form>
+</div></section>
+{% endif %}
+{% elif values is defined %}
+<section class="panel pad"><h2>Raise a ticket</h2>
+{% if warning %}<div class="warning" role="alert">{{warning}} · {{code}}</div>{% endif %}
+<p>Record what the guest reported. The priority decides the SLA targets, so justify it in the complaint or the first note.</p>
+<form method="post" action="/tickets/new"><div class="fields">
+<label>Subject<input name="title" required maxlength="200" value="{{values.title or ''}}" placeholder="Short summary of the complaint"></label>
+<label>Reported complaint<textarea name="description" rows="4" required placeholder="What the guest said"></textarea></label>
+<label>Reported by<input name="reporter" required maxlength="120" value="{{values.reporter or ''}}"></label>
+<label>Category<select name="category">{% for c in categories %}<option {% if values.category==c %}selected{% endif %}>{{c}}</option>{% endfor %}</select></label>
+<label>Priority<select name="priority">{% for p in priorities %}<option {% if values.priority==p %}selected{% endif %}>{{p}}</option>{% endfor %}</select></label>
+<label>Booking id<small>Optional link to a booking</small><input name="reservation_id" type="number" min="1" value="{{values.reservation_id or ''}}"></label>
+<button>Create ticket</button></div></form>
+</section>
+{% else %}
+<section class="panel"><form class="filters inventory">
+<input type="search" name="q" aria-label="Search tickets" placeholder="Reference, subject or reporter" value="{{q}}">
+<select name="priority" aria-label="Priority"><option value="">All priorities</option>{% for p in priorities %}<option value="{{p}}" {% if p==priority %}selected{% endif %}>{{p}}</option>{% endfor %}</select>
+<select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{c}}" {% if c==category %}selected{% endif %}>{{c}}</option>{% endfor %}</select>
+<select name="status" aria-label="Status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{s}}" {% if s==status %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+<button>{{icon('filter')}} Apply</button><a href="/tickets">Clear</a></form>
+<div class="scroll"><table><thead><tr><th>Reference</th><th>Subject</th><th>Priority</th><th>Status</th><th>Category</th><th>SLA</th><th>Created</th></tr></thead>
+<tbody>{% for t in records %}<tr data-go="/tickets/{{t.id}}">
+<td><a class="ref" href="/tickets/{{t.id}}">{{t.ticket_ref}}</a></td>
+<td class="wrap">{{t.title}}</td>
+<td>{{badge(t.priority)}}</td>
+<td>{{badge(t.status)}}</td>
+<td>{{t.category}}</td>
+<td>{{badge(t.sla.overall_state)}}</td>
+<td>{{t.created_at.strftime('%d %b %H:%M')}} UTC</td></tr>
+{% else %}<tr><td colspan="7" class="empty">No tickets match these filters.</td></tr>{% endfor %}</tbody></table></div>
+{{pager()}}</section>
+{% endif %}

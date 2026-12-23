@@ -1,0 +1,30 @@
+# Lint and format settings for the Harbor Desk lab.
+#
+#   ruff check .        find problems
+#   ruff format .       apply the standard formatting
+#
+# The rule set is deliberately small: the mistakes worth catching (unused
+# imports, undefined names, bad string formatting, unsorted imports) plus the
+# readability rules that a Python reviewer would comment on anyway.
+
+line-length = 88
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4"]
+
+[lint.flake8-bugbear]
+# FastAPI puts the validation rules in the default value, which is the
+# documented style for this project. Ruff would otherwise flag every route.
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Form",
+    "fastapi.Header",
+    "fastapi.Path",
+    "fastapi.Query",
+]
+
+[lint.per-file-ignores]
+# The tests deliberately use naive timestamps and the current date to check
+# how the application reads them.
+"tests/*" = ["DTZ001", "DTZ011"]

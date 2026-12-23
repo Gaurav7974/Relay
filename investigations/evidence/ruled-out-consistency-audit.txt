@@ -1,0 +1,68 @@
+
+=== daily revenue: application vs database ===
+2026-12-23 app: pay   265,440.00 ref  114,240.00 net   151,200.00 | db: pay   265,440.00 ref  114,240.00 | gateway: charge   265,440.00 refund  114,240.00 | counts {'CHARGE': 63, 'REFUND': 28}
+2026-12-22 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-21 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-20 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-19 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-18 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-17 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-16 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-15 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-14 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-13 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-12 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-11 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-10 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-09 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-08 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-07 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-06 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-05 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-04 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-03 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-02 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-12-01 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-30 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-29 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-28 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-27 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-26 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-25 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-24 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-23 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-22 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-21 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-20 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-19 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-18 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-17 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-16 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-15 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-14 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-13 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-12 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-11 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-10 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+2026-11-09 app: pay         0.00 ref        0.00 net         0.00 | db: pay         0.00 ref        0.00 | gateway: charge         0.00 refund        0.00 | counts {}
+
+=== rows that do not line up ===
+successful payments with no gateway row: 8
+    {'id': 8, 'reservation_id': 20, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 16, 'reservation_id': 40, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 24, 'reservation_id': 60, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 32, 'reservation_id': 80, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 40, 'reservation_id': 100, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 48, 'reservation_id': 120, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 56, 'reservation_id': 140, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+    {'id': 79, 'reservation_id': 176, 'status': 'SUCCESS', 'amount': Decimal('3360.00'), 'gateway_txn_id': None}
+successful payments whose amount differs from the gateway: 0
+payment and gateway disagree on success: 0
+idempotency keys used by more than one payment: 0
+bookings holding more than one live payment: 0
+successful refunds with no gateway row: 0
+
+=== gateway ledger keys ===
+duplicate (type, idempotency_key) in the ledger: 0
+
+TOTAL MISMATCHES: 8

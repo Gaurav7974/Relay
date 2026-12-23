@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/test_lock_timeout.py::test_lock_wait_answers_with_a_retryable_conflict PASSED [ 20%]
+tests/test_lock_timeout.py::test_lock_wait_is_named_in_the_log PASSED    [ 40%]
+tests/test_lock_timeout.py::test_lock_wait_raises_a_busy_problem PASSED  [ 60%]
+tests/test_lock_timeout.py::test_session_applies_the_lock_wait_timeout PASSED [ 80%]
+tests/test_logging.py::test_a_failed_rollback_keeps_the_original_error PASSED [100%]
+
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+========================= 5 passed, 1 warning in 7.39s =========================

@@ -1,0 +1,23 @@
+
+=== overview: occupied rooms per night ===
+  checked 14 nights, 0 mismatches
+
+=== overview: front desk queues ===
+  arrivals: screen 0 rows (of 0 total)
+  departures: screen 0 rows (of 0 total)
+  pending: screen 6 rows (of 113 total)
+
+=== reservations screen: filters against the database ===
+  status=any: screen 15 rows, database 176 total
+  status=active: screen 15 rows, database 35 total
+  status=PENDING: screen 15 rows, database 113 total
+
+=== reservations screen: date filters ===
+  arrival: screen 0 rows, database 0 total
+  departure: screen 0 rows, database 0 total
+  occupied: screen 0 rows, database 0 total
+
+=== overview: payment success rate ===
+  screen 89.9% vs database 89.9% (71/79 attempts)
+
+TOTAL MISMATCHES: 0

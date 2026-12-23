@@ -1,0 +1,262 @@
+============================= test session starts ==============================
+collecting ... collected 5 items
+
+tests/test_lock_timeout.py::test_lock_wait_answers_with_a_retryable_conflict FAILED [ 20%]
+tests/test_lock_timeout.py::test_lock_wait_is_named_in_the_log FAILED    [ 40%]
+tests/test_lock_timeout.py::test_lock_wait_raises_a_busy_problem FAILED  [ 60%]
+tests/test_lock_timeout.py::test_session_applies_the_lock_wait_timeout FAILED [ 80%]
+tests/test_logging.py::test_a_failed_rollback_keeps_the_original_error FAILED [100%]
+
+=================================== FAILURES ===================================
+_______________ test_lock_wait_answers_with_a_retryable_conflict _______________
+
+room = {'room_id': 148, 'guest_id': 165}
+
+    def test_lock_wait_answers_with_a_retryable_conflict(room):
+        release, holder = locked_room(room)
+        check_in, check_out = stay_dates()
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/reservations",
+                    json={
+                        "guest_id": room["guest_id"],
+                        "room_id": room["room_id"],
+                        "check_in": check_in.isoformat(),
+                        "check_out": check_out.isoformat(),
+                    },
+                )
+        finally:
+            release.set()
+            holder.join(timeout=60)
+>       assert response.status_code == 409
+E       assert 500 == 409
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_lock_timeout.py:79: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     harbor:logging_setup.py:61 {"method":"POST","occurrence":"b8af773e5d1c4fb88018af37b78d1dd6","ts":"2026-12-23T10:37:15.154Z","event":"request_start","level":"INFO","request_id":"60c8940aa1fa451c8fd97f7b5e41aae1","message":"Request start"}
+ERROR    harbor:logging_setup.py:61 {"error_code":"INTERNAL_ERROR","occurrence":"b8af773e5d1c4fb88018af37b78d1dd6","ts":"2026-12-23T10:37:45.208Z","event":"unhandled_error","level":"ERROR","request_id":"60c8940aa1fa451c8fd97f7b5e41aae1","message":"Unhandled error"}
+ERROR    harbor:logging_setup.py:61 {"method":"POST","path":"/api/reservations","duration_ms":30054.41,"http_status":500,"error_code":"INTERNAL_ERROR","occurrence":"b8af773e5d1c4fb88018af37b78d1dd6","ts":"2026-12-23T10:37:45.208Z","event":"request_end","level":"ERROR","request_id":"60c8940aa1fa451c8fd97f7b5e41aae1","message":"Request end"}
+______________________ test_lock_wait_is_named_in_the_log ______________________
+
+room = {'room_id': 149, 'guest_id': 166}
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_lock_wait_is_named_in_the0')
+
+    def test_lock_wait_is_named_in_the_log(room, tmp_path):
+        release, holder = locked_room(room)
+        check_in, check_out = stay_dates()
+        try:
+            with TestClient(app) as client:
+                response = client.post(
+                    "/api/reservations",
+                    json={
+                        "guest_id": room["guest_id"],
+                        "room_id": room["room_id"],
+                        "check_in": check_in.isoformat(),
+                        "check_out": check_out.isoformat(),
+                    },
+                )
+        finally:
+            release.set()
+            holder.join(timeout=60)
+>       assert response.status_code == 409
+E       assert 500 == 409
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/test_lock_timeout.py:100: AssertionError
+------------------------------ Captured log call -------------------------------
+INFO     harbor:logging_setup.py:61 {"method":"POST","occurrence":"309d8123289344e3b82977df658ec15b","ts":"2026-12-23T10:37:46.392Z","event":"request_start","level":"INFO","request_id":"0e22d9555bcb46a1a9a40519bc082583","message":"Request start"}
+ERROR    harbor:logging_setup.py:61 {"error_code":"INTERNAL_ERROR","occurrence":"309d8123289344e3b82977df658ec15b","ts":"2026-12-23T10:38:16.466Z","event":"unhandled_error","level":"ERROR","request_id":"0e22d9555bcb46a1a9a40519bc082583","message":"Unhandled error"}
+ERROR    harbor:logging_setup.py:61 {"method":"POST","path":"/api/reservations","duration_ms":30074.57,"http_status":500,"error_code":"INTERNAL_ERROR","occurrence":"309d8123289344e3b82977df658ec15b","ts":"2026-12-23T10:38:16.467Z","event":"request_end","level":"ERROR","request_id":"0e22d9555bcb46a1a9a40519bc082583","message":"Request end"}
+_____________________ test_lock_wait_raises_a_busy_problem _____________________
+
+self = <pymysql.connections.Connection object at 0x7e3b3af5d100>, num_bytes = 4
+
+    def _read_bytes(self, num_bytes):
+        # NOTE: caller should call self._sock.settimeout(self._read_timeout)
+        # before first read.
+        while True:
+            try:
+>               data = self._rfile.read(num_bytes)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:828: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/socket.py:720: in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/ssl.py:1264: in recv_into
+    return self.read(nbytes, buffer)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <ssl.SSLSocket [closed] fd=-1, family=2, type=1, proto=6>, len = 8192
+buffer = <memory at 0x7e3b3ac60340>
+
+    def read(self, len=1024, buffer=None):
+        """Read up to LEN bytes and return them.
+        Return zero-length string on EOF."""
+    
+        self._checkClosed()
+        if self._sslobj is None:
+            raise ValueError("Read on closed or unwrapped SSL socket.")
+        try:
+            if buffer is not None:
+>               return self._sslobj.read(len, buffer)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TimeoutError: The read operation timed out
+
+/usr/local/lib/python3.12/ssl.py:1116: TimeoutError
+
+During handling of the above exception, another exception occurred:
+
+ids = {}
+
+    @contextmanager
+    def transaction(**ids):
+        connection = connect()
+        try:
+            with connection.cursor() as cur:
+>               yield cur
+
+app/db.py:37: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/services/reservations.py:58: in book
+    room = one(cur, "SELECT * FROM rooms WHERE id=%s FOR UPDATE", (room_id,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app/db.py:53: in one
+    cur.execute(query, args)
+/usr/local/lib/python3.12/site-packages/pymysql/cursors.py:170: in execute
+    result = self._query(query)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/pymysql/cursors.py:335: in _query
+    conn.query(q)
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:591: in query
+    self._affected_rows = self._read_query_result(unbuffered=unbuffered)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:867: in _read_query_result
+    result.read()
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:1300: in read
+    first_packet = self.connection._read_packet()
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:789: in _read_packet
+    packet_header = self._read_bytes(4)
+                    ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <pymysql.connections.Connection object at 0x7e3b3af5d100>, num_bytes = 4
+
+    def _read_bytes(self, num_bytes):
+        # NOTE: caller should call self._sock.settimeout(self._read_timeout)
+        # before first read.
+        while True:
+            try:
+                data = self._rfile.read(num_bytes)
+                break
+            except OSError as e:
+                if e.errno == errno.EINTR:
+                    continue
+                self._force_close()
+>               raise err.OperationalError(
+                    CR.CR_SERVER_LOST,
+                    f"Lost connection to MySQL server during query ({e})",
+                )
+E               pymysql.err.OperationalError: (2013, 'Lost connection to MySQL server during query (The read operation timed out)')
+
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:834: OperationalError
+
+During handling of the above exception, another exception occurred:
+
+room = {'room_id': 150, 'guest_id': 167}
+
+    def test_lock_wait_raises_a_busy_problem(room):
+        release, holder = locked_room(room)
+        check_in, check_out = stay_dates()
+        try:
+            with pytest.raises(db.Problem) as caught:
+>               reservations.book(
+                    guest_id=room["guest_id"],
+                    room_id=room["room_id"],
+                    check_in=check_in,
+                    check_out=check_out,
+                )
+
+tests/test_lock_timeout.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+app/services/reservations.py:57: in book
+    with transaction() as cur:
+         ^^^^^^^^^^^^^
+/usr/local/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+app/db.py:40: in transaction
+    connection.rollback()
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:516: in rollback
+    self._execute_command(COMMAND.COM_QUERY, "ROLLBACK")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <pymysql.connections.Connection object at 0x7e3b3af5d100>, command = 3
+sql = 'ROLLBACK'
+
+    def _execute_command(self, command, sql):
+        """
+        :raise InterfaceError: If the connection is closed.
+        :raise ValueError: If no username was specified.
+        """
+        if not self._sock:
+>           raise err.InterfaceError(0, "")
+E           pymysql.err.InterfaceError: (0, '')
+
+/usr/local/lib/python3.12/site-packages/pymysql/connections.py:885: InterfaceError
+__________________ test_session_applies_the_lock_wait_timeout __________________
+
+room = {'room_id': 151, 'guest_id': 168}
+
+    def test_session_applies_the_lock_wait_timeout(room):
+        with db.connect() as connection, connection.cursor() as cur:
+            cur.execute("SHOW VARIABLES LIKE 'innodb_lock_wait_timeout'")
+>           assert cur.fetchone()["Value"] == "1"
+E           AssertionError: assert '50' == '1'
+E             
+E             - 1
+E             + 50
+
+tests/test_lock_timeout.py:127: AssertionError
+_______________ test_a_failed_rollback_keeps_the_original_error ________________
+
+trace_file = PosixPath('/tmp/pytest-of-root/pytest-1/test_a_failed_rollback_keeps_t0/private/events.log')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7e3b3af5c230>
+
+    def test_a_failed_rollback_keeps_the_original_error(trace_file, monkeypatch):
+        conn = MagicMock()
+        failure = pymysql.OperationalError(2013, "Lost connection to MySQL server")
+        conn.cursor.return_value.__enter__.return_value.execute.side_effect = failure
+        conn.rollback.side_effect = pymysql.OperationalError(2006, "server closed it")
+        monkeypatch.setattr(db, "connect", lambda: conn)
+        with pytest.raises(pymysql.OperationalError) as caught:
+            guests.create_guest(
+                {
+                    "first_name": "Synthetic",
+                    "last_name": "Visitor",
+                    "email": "visitor@example.com",
+                    "phone": "7000000001",
+                }
+            )
+>       assert caught.value is failure
+E       AssertionError: assert OperationalError(2006, 'server closed it') is OperationalError(2013, 'Lost connection to MySQL server')
+E        +  where OperationalError(2006, 'server closed it') = <ExceptionInfo OperationalError(2006, 'server closed it') tblen=7>.value
+
+tests/test_logging.py:91: AssertionError
+=============================== warnings summary ===============================
+../usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_lock_timeout.py::test_lock_wait_answers_with_a_retryable_conflict
+FAILED tests/test_lock_timeout.py::test_lock_wait_is_named_in_the_log - asser...
+FAILED tests/test_lock_timeout.py::test_lock_wait_raises_a_busy_problem - pym...
+FAILED tests/test_lock_timeout.py::test_session_applies_the_lock_wait_timeout
+FAILED tests/test_logging.py::test_a_failed_rollback_keeps_the_original_error
+=================== 5 failed, 1 warning in 95.66s (0:01:35) ====================
