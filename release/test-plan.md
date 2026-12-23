@@ -1,6 +1,6 @@
 # Project 3 test plan
 
-**Scope.** The ticket to release workflow for the Support Ticket & SLA Management lab: the
+**Scope.** The ticket to release workflow for the Relay lab: the
 ticket lifecycle, the SLA clock, the Excel tracker, the investigation
 templates, the regression suite and the release documentation.
 

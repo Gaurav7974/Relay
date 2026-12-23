@@ -19,7 +19,7 @@ from .services import billing, guests, tickets
 from .services import reservations as stays
 
 app = FastAPI(
-    title="Support Ticket & SLA Management",
+    title="Relay",
     debug=False,
     openapi_url=None if demo() else "/openapi.json",
 )

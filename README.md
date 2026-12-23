@@ -1,4 +1,4 @@
-# Support Ticket & SLA Management
+# Relay
 
 A simulated hotel booking support lab built to practise the work a Technical
 Analyst does: raise a ticket, judge it against a written service level,
@@ -36,11 +36,11 @@ evidence is real evidence.
 | Troubleshoot application and database problems | SQL Incident Investigation and API & Log Diagnostics |
 | Write and optimise SQL | SQL Incident Investigation |
 | Analyse logs, backend data and system behaviour | API & Log Diagnostics |
-| Correct backend data and validate the fix | SQL Incident Investigation and Support Ticket & SLA Management |
-| Monitor tickets and resolve within SLA | **Support Ticket & SLA Management** |
+| Correct backend data and validate the fix | SQL Incident Investigation and Relay |
+| Monitor tickets and resolve within SLA | **Relay** |
 | Document investigations and root causes | All three projects |
-| Work with Product, Development, QA and DevOps | Escalation notes in API & Log Diagnostics and Support Ticket & SLA Management |
-| Validate fixes, enhancements and releases | **Support Ticket & SLA Management** |
+| Work with Product, Development, QA and DevOps | Escalation notes in API & Log Diagnostics and Relay |
+| Validate fixes, enhancements and releases | **Relay** |
 
 ## What this project demonstrates
 
@@ -113,7 +113,7 @@ ticket.
 ## Architecture
 
 ```text
-support-ticket-sla/
+relay/
   app/
     main.py               HTTP contract, tracing, error shape
     pages.py              operator screens
@@ -307,7 +307,7 @@ The checks are in [deployment/smoke-test-checklist.md](deployment/smoke-test-che
 |---|---|---|
 | SQL Incident Investigation | `sql-incident-investigation` | SQL incident investigation: five data incidents and one slow query, each with its own report |
 | API & Log Diagnostics | `api-log-diagnostics` | API and log diagnostics: three failures traced through the log, plus the Postman collection |
-| Support Ticket & SLA Management | **this repository** | One ticket taken from the report to a validated fix, with the SLA tracker, the release documentation and the hosting preparation |
+| Relay | **this repository** | One ticket taken from the report to a validated fix, with the SLA tracker, the release documentation and the hosting preparation |
 
 This repository carries its own copy of the API & Log Diagnostics hotel booking
 application, extended with the ticket workflow, SLA clock and release work, so

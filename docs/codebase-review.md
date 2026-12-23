@@ -148,7 +148,7 @@ source."
 The codebase had module docstrings on every file and a long comment on almost
 every function. Most of them repeated what the function name already said.
 
-They are gone. There are no docstrings left anywhere in `support-ticket-sla`, and the
+They are gone. There are no docstrings left anywhere in `relay`, and the
 rule in `AGENTS.md` says so: no docstrings, and short one-line comments only
 where the code cannot explain itself. What is left is a handful of one-line
 comments: why only the error number is logged, why a finished ticket with no

@@ -16,7 +16,7 @@ the application log recorded no database error for it.
 
 ## Environment
 
-- Branch or version: Project 3, the Support Ticket & SLA Management application
+- Branch or version: Project 3, the Relay application
   inherited from API & Log Diagnostics. The defect is in the inherited code.
 - Database and dataset: MySQL 8.0 in Docker, project `harbor-p3`. The
   reproduction used the disposable database `harbor_test` in the container
@@ -79,15 +79,15 @@ in them, and no `transaction_rollback` line at all:
   `6fa5182f91754e6db881430875628cdd` for the failing request.
 - Log file and line numbers: `investigations/evidence/rca-002.log` lines 682, 693 and
   694. Copies with the surrounding probe output are in
-  `support-ticket-sla/investigations/evidence/after-fix-repro.txt`.
+  `relay/investigations/evidence/after-fix-repro.txt`.
 - Database rows before: none written by the failed request. The transaction
   blocked on its first statement and never reached the insert.
   `SELECT COUNT(*) FROM reservations WHERE created_at BETWEEN '2026-12-23
   10:26:00' AND '2026-12-23 10:29:00'` returns 0.
 - Database rows after: the guest's booking `HD-5CB9D474E6`, created by the
   retry on the fixed build, 3 nights in room 110, total 6048.00.
-- Screenshot or output: `support-ticket-sla/investigations/evidence/before-fix.txt` and
-  `support-ticket-sla/investigations/evidence/after-fix.txt` hold the test output from
+- Screenshot or output: `relay/investigations/evidence/before-fix.txt` and
+  `relay/investigations/evidence/after-fix.txt` hold the test output from
   before and after the fix.
 
 ## Impact
@@ -112,11 +112,11 @@ error number, because PyMySQL puts it in `args[0]` and defines no `.code`
 attribute.
 
 The full analysis, with the competing explanations that were ruled out, is in
-`support-ticket-sla/investigations/case-RCA-001/06-root-cause-analysis.md`.
+`relay/investigations/case-RCA-001/06-root-cause-analysis.md`.
 
 ## Fix
 
-`support-ticket-sla/app/db.py`:
+`relay/app/db.py`:
 
 1. `connect()` sets `innodb_lock_wait_timeout` on every session, from
    `DB_LOCK_WAIT_SECONDS`, default 8 seconds. The socket read timeout is now
@@ -127,7 +127,7 @@ The full analysis, with the competing explanations that were ruled out, is in
 4. `error_code()` reads the MySQL error number from `args[0]`, so the log
    carries `DB_1205`. The error text is not logged.
 
-`support-ticket-sla/compose.yaml` passes `DB_LOCK_WAIT_SECONDS` through.
+`relay/compose.yaml` passes `DB_LOCK_WAIT_SECONDS` through.
 
 ## Regression test
 
