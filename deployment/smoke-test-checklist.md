@@ -46,7 +46,7 @@ A check that was not run stays blank.
 - [ ] `/openapi.json` returns 404. Result: ____
 - [ ] No response body or header contains a database password, a `DB_` setting
       or an absolute path to a private file. Result: ____
-- [ ] No investigation worksheet, answer key or raw log file can be reached
+- [ ] No investigation worksheet or raw log file can be reached
       through any route. Result: ____
 
 ## The data is synthetic

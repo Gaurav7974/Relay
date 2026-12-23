@@ -104,6 +104,13 @@ The saved output is in `investigations/evidence/`. The probe
 `investigations/rca-001-repro.py` reproduces the whole thing on demand on a
 disposable database.
 
+The Investigations screen reads its worksheet from the browser, so it is
+empty on a fresh clone. `investigations/worksheet-to-browser.py` converts
+`investigations/RCA-001.md` into the format the screen expects and writes
+`investigations/evidence/worksheet-rca-001.json`. Paste that file into the
+browser under the key `harbor.RCA-001` and the screen shows the same case as
+in `docs/screenshots/investigations-rca-001.png`.
+
 **What to say:** an investigation that cannot be re-run is a story, not
 evidence.
 

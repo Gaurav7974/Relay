@@ -1,5 +1,5 @@
-# Harbor Desk
-Support console for synthetic hotel operations. The sail, grouped navigation and stay ledger anchor the interface.
+# Support Ticket & SLA Management
+Support console for synthetic hotel bookings. The sail, grouped navigation and stay ledger anchor the interface.
 ```css
 :root{--ink:#13233e;--nav:#101f38;--blue:#335eea;--jade:#008474;--amber:#b6670b;--paper:#f5f7fb;--line:#dfe5ef;--muted:#596b84;--radius:14px;--gap:20px}
 ```

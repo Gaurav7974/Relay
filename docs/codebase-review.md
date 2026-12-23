@@ -14,9 +14,10 @@ The rules the refactor followed:
 - **SOLID, pragmatically.** Where a change made the code easier to follow it was
   made. Where it would only have added a layer it was left alone.
 
-Nothing about the behaviour changed. The same 54 tests, the same 81 Postman
-assertions, the same 12 tracker rows and the same 14 screens all pass, and the
-screens were proved to render the same HTML as before the refactor.
+Nothing about the behaviour changed. The same 81 Postman assertions and the
+same 14 screens still pass, the screens were proved to render the same HTML as
+before the refactor, and the suite has since grown from 54 tests to 59 with the
+five regression tests for DEF-001.
 
 ## The shape of the code
 
@@ -138,8 +139,9 @@ after the change, and the two versions were compared with the whitespace
 normalised the way a browser normalises it. All 14 screens are identical, and
 the browser screenshots confirm they still look right.
 
-**How to explain it:** "I reformatting the templates I checked that the HTML a
-browser receives is unchanged, rather than trusting my eyes on the source."
+**How to explain it:** "When I reformatted the templates I checked that the
+HTML a browser receives is unchanged, rather than trusting my eyes on the
+source."
 
 ### 7. The comments were cut back
 
@@ -161,8 +163,8 @@ docstrings. A comment earns its place by explaining something the code cannot."
 | Tool | What it does | Result |
 |---|---|---|
 | `ruff check` | finds unused imports, undefined names, long lines, old style formatting | no findings |
-| `ruff format` | one consistent style for the whole codebase | 72 files formatted |
-| `mypy` | checks the types | no issues in 25 source files |
+| `ruff format` | one consistent style for the whole codebase | all files already formatted |
+| `mypy` | checks the types | no issues in 26 source files |
 
 The configuration is in `ruff.toml` and `mypy.ini`, and the pinned versions are
 in `requirements-dev.txt`.
@@ -194,7 +196,7 @@ py -m mypy app db scripts                     # the type check
 Install the developer tools once with:
 
 ```powershell
-py -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 ## Ten questions you should be ready for
@@ -244,4 +246,5 @@ py -m pip install -r requirements-dev.txt
 10. **How do you know the Excel tracker still matches the application?**
     `scripts/verify_tracker.py` reads the same reference timestamp from the
     workbook and from the application and compares every ticket. It currently
-    reports no mismatch for all 12 practice tickets.
+    reports no mismatch for all 13 tickets, the twelve practice tickets and the
+    investigated case.

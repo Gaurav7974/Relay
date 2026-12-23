@@ -1,6 +1,6 @@
 # Hosting readiness
 
-The Harbor Desk support lab can be published as a read-only portfolio
+The Support Ticket & SLA Management hotel booking lab can be published as a read-only portfolio
 demonstration. This page records what each provider actually offers, checked
 against its own documentation, and what the public demonstration is allowed to
 do.

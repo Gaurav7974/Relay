@@ -1,4 +1,4 @@
-# Lint and format settings for the Harbor Desk lab.
+# Lint and format settings for the Support Ticket & SLA Management lab.
 #
 #   ruff check .        find problems
 #   ruff format .       apply the standard formatting

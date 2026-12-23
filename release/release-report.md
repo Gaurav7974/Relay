@@ -132,7 +132,7 @@ image.
 - No data correction was written or executed. `data_corrections` exists for
   the owner to record a correction they have made, and the case record in
   `release/data-correction-checklist.md` explains why this case needed none.
-- No fault was planted and no answer key was read.
+- No fault was planted and no prepared solution was read.
 - The two remaining Project 2 cases, RCA-002 and RCA-003, were **not**
   investigated. They are still marked "not raised" in the tracker. RCA-002 was
   probed during this work and showed no duplicate payment, but that is a

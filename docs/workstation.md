@@ -1,4 +1,4 @@
-# Using the Harbor Desk workstation
+# Using the Support Ticket & SLA Management console
 
 Open [the console](http://127.0.0.1:8023/). Use **Ctrl K** to search across the different screens. Choose where to search, then enter a booking reference, payment ID, request ID or event name as appropriate. The top refresh button reloads the current selection. The health indicator checks the application and MySQL once a minute while the tab is visible.
 

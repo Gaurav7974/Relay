@@ -19,7 +19,9 @@ from .services import billing, guests, tickets
 from .services import reservations as stays
 
 app = FastAPI(
-    title="Harbor Desk", debug=False, openapi_url=None if demo() else "/openapi.json"
+    title="Support Ticket & SLA Management",
+    debug=False,
+    openapi_url=None if demo() else "/openapi.json",
 )
 app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"))
 
