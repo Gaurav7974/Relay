@@ -17,7 +17,7 @@ the application log recorded no database error for it.
 ## Environment
 
 - Branch or version: Project 3, the Relay application
-  inherited from API & Log Diagnostics. The defect is in the inherited code.
+  inherited from LogTrail. The defect is in the inherited code.
 - Database and dataset: MySQL 8.0 in Docker, project `harbor-p3`. The
   reproduction used the disposable database `harbor_test` in the container
   `harbor-rca002`.

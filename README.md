@@ -8,7 +8,7 @@ can go out.
 This repository contains the ticket workflow, the SLA clock, the Excel tracker,
 the QA and release documentation, and the hosting preparation for a public
 demonstration. It runs on a self-contained copy of the hotel booking
-application from API & Log Diagnostics, so that repository is not modified by
+application from LogTrail, so that repository is not modified by
 working here.
 
 **This is a simulated lab.** The application, the guests, the bookings, the
@@ -33,13 +33,13 @@ evidence is real evidence.
 
 | Job requirement | Where it is covered |
 |---|---|
-| Troubleshoot application and database problems | SQL Incident Investigation and API & Log Diagnostics |
+| Troubleshoot application and database problems | SQL Incident Investigation and LogTrail |
 | Write and optimise SQL | SQL Incident Investigation |
-| Analyse logs, backend data and system behaviour | API & Log Diagnostics |
+| Analyse logs, backend data and system behaviour | LogTrail |
 | Correct backend data and validate the fix | SQL Incident Investigation and Relay |
 | Monitor tickets and resolve within SLA | **Relay** |
 | Document investigations and root causes | All three projects |
-| Work with Product, Development, QA and DevOps | Escalation notes in API & Log Diagnostics and Relay |
+| Work with Product, Development, QA and DevOps | Escalation notes in LogTrail and Relay |
 | Validate fixes, enhancements and releases | **Relay** |
 
 ## What this project demonstrates
@@ -306,10 +306,10 @@ The checks are in [deployment/smoke-test-checklist.md](deployment/smoke-test-che
 | Project | Repository | Output |
 |---|---|---|
 | SQL Incident Investigation | `sql-incident-investigation` | SQL incident investigation: five data incidents and one slow query, each with its own report |
-| API & Log Diagnostics | `api-log-diagnostics` | API and log diagnostics: three failures traced through the log, plus the Postman collection |
+| LogTrail | `logtrail` | API and log diagnostics: three failures traced through the log, plus the Postman collection |
 | Relay | **this repository** | One ticket taken from the report to a validated fix, with the SLA tracker, the release documentation and the hosting preparation |
 
-This repository carries its own copy of the API & Log Diagnostics hotel booking
+This repository carries its own copy of the LogTrail hotel booking
 application, extended with the ticket workflow, SLA clock and release work, so
 neither sibling repository is modified by it.
 
@@ -353,7 +353,7 @@ Everything below was built by the assistant from the start:
 - the fix for DEF-001 and its five regression tests;
 - the documentation in this folder.
 
-The finding itself is real: it is a bug in the inherited API & Log Diagnostics code, it
+The finding itself is real: it is a bug in the inherited LogTrail code, it
 reproduces on demand with `investigations/rca-001-repro.py`, and the evidence
 in `investigations/evidence/` is command output rather than narrative.
 
