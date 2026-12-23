@@ -1,6 +1,6 @@
 # Rollback plan
 
-The rollback plan for the Project 3 release of the Harbor Desk support lab. It
+The rollback plan for the Project 3 release of the Support Ticket & SLA Management lab. It
 covers the code change, the data change and the configuration change, because a
 release can carry all three.
 
@@ -11,8 +11,9 @@ The rest of the plan is the template for the next release.
 
 - Change: DEF-001, the fix for the booking lock wait, in `app/db.py`
 - Branch: the Project 3 workspace itself. There is no branch, because
-  `project-3` is a self-contained copy of the application and nothing in
-  `aster_stay_sql` or `project-2` is touched by it.
+  `project-3` is a self-contained copy of the application and nothing in the
+  SQL Incident Investigation or API & Log Diagnostics workspace is touched by
+  it.
 - Ticket: RCA-001, RESOLVED, both SLA targets met
 - Data correction included: no. The failing transaction never reached the
   insert, and the check in `data-correction-checklist.md` confirms that no

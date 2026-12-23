@@ -2,13 +2,13 @@
 
 **Ticket reference:** RCA-001
 **From:** S. Menon, support lead
-**To:** Engineering, Harbor Desk
+**To:** Engineering, Support Ticket & SLA Management
 **Sent:** 23 December 2026, 10:36 UTC
 **Severity:** P1
 
 ## Environment
 
-- Branch or version: Project 3, the Harbor Desk application as inherited from
+- Branch or version: Project 3, the Support Ticket & SLA Management application as inherited from
   Project 2. The investigation and the fix are both in Project 3.
 - Database: MySQL 8.0 in Docker, project `harbor-p3`. The reproduction runs
   against the disposable database `harbor_test` in the container

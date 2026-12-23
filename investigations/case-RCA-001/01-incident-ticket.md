@@ -8,7 +8,7 @@
 **Priority:** P1
 **Status:** RESOLVED
 
-The ticket is a real row in the Harbor Desk application. It can be read at
+The ticket is a real row in the Support Ticket & SLA Management application. It can be read at
 `GET /api/tickets/RCA-001` or on the screen at `/tickets`, and the Excel
 tracker reads the same row.
 

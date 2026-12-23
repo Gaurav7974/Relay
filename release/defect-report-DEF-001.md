@@ -16,8 +16,8 @@ the application log recorded no database error for it.
 
 ## Environment
 
-- Branch or version: Project 3, the Harbor Desk application inherited from
-  Project 2. The defect is in the inherited code.
+- Branch or version: Project 3, the Support Ticket & SLA Management application
+  inherited from API & Log Diagnostics. The defect is in the inherited code.
 - Database and dataset: MySQL 8.0 in Docker, project `harbor-p3`. The
   reproduction used the disposable database `harbor_test` in the container
   `harbor-rca002`.
