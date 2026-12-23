@@ -74,7 +74,7 @@ Other failures in the same log do have one.
 ## Evidence
 
 - Log lines: `investigations/evidence/rca-002.log` lines 682, 693 and 694. The same
-  three lines are in `project-3/investigations/evidence/after-fix-repro.txt`
+  three lines are in `support-ticket-sla/investigations/evidence/after-fix-repro.txt`
   next to the verified run.
 - Request IDs: `rca001-lockwait`. Occurrence
   `6fa5182f91754e6db881430875628cdd` for the failing request, and
@@ -88,7 +88,7 @@ Other failures in the same log do have one.
   ```
 
   returns `n = 0`.
-- Screenshot or output: `project-3/investigations/evidence/` holds the probe
+- Screenshot or output: `support-ticket-sla/investigations/evidence/` holds the probe
   output, the test output before the fix and the test output after it.
 
 ## What has been ruled out

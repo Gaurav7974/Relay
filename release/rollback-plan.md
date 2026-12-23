@@ -11,7 +11,7 @@ The rest of the plan is the template for the next release.
 
 - Change: DEF-001, the fix for the booking lock wait, in `app/db.py`
 - Branch: the Project 3 workspace itself. There is no branch, because
-  `project-3` is a self-contained copy of the application and nothing in the
+  `support-ticket-sla` is a self-contained copy of the application and nothing in the
   SQL Incident Investigation or API & Log Diagnostics workspace is touched by
   it.
 - Ticket: RCA-001, RESOLVED, both SLA targets met
