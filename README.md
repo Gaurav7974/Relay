@@ -251,7 +251,7 @@ py -m mypy app db scripts                    # types
 | Check | Result on 23 December 2026 |
 |---|---|
 | `ruff check` | no findings |
-| `ruff format --check` | 91 files already formatted |
+| `ruff format --check` | All files already formatted |
 | `mypy app db scripts` | no issues in 26 source files |
 
 The configuration is in `ruff.toml` and `mypy.ini`. The refactor that produced
@@ -398,7 +398,9 @@ in `investigations/evidence/` is command output rather than narrative.
    `investigations/case-RCA-001/` — the same eight filled in for RCA-001.
 9. `deployment/README.md` — the provider comparison and what a public
    demonstration is allowed to do.
-10. `docs/HANDOFF.md` — what the next person needs to know.
+10. `docs/project-3.md` — the five-minute walkthrough of the running app,
+    with `docs/workstation.md`, `docs/api-testing.md` and `docs/logging.md` for
+    the console, the API and the log.
 11. `investigations/evidence/` — the raw log lines and the probe output behind
     the case.
 

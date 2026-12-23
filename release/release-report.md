@@ -79,7 +79,7 @@ failure window.
 | `python scripts/run_postman.py` | 27 requests, 81 assertions, 0 failed across the three gateway modes |
 | `python scripts/verify_tracker.py` | 13 tickets compared, no mismatch, 84 live formulas, 2 real pivot tables |
 | `python -m ruff check .` | All checks passed |
-| `python -m ruff format --check .` | 91 files already formatted |
+| `python -m ruff format --check .` | All files already formatted, no changes needed |
 | `python -m mypy app db scripts` | Success: no issues found in 26 source files |
 | Browser check of `/tickets`, `/tickets/13` and `/investigations` | All three render, no console messages |
 

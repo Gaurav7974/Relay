@@ -4,8 +4,8 @@ Everything below was run on this machine on **23 December 2026** against the
 Project 3 stack (`harbor-p3`, MySQL on 3323, application on 8023). The results
 are copied from the command output, not estimated.
 
-The Project 2 baseline results are kept in
-[panel-audit.md](panel-audit.md) and were re-run as part of the suite below.
+The inherited baseline results were re-run as part of the suite below. What
+changed in the code and why is in [codebase-review.md](codebase-review.md).
 
 ## The test suite
 
@@ -82,7 +82,7 @@ py -m ruff check .
 All checks passed!
 
 py -m ruff format --check .
-91 files already formatted
+87 files already formatted
 
 py -m mypy app db scripts
 Success: no issues found in 26 source files
@@ -91,7 +91,7 @@ Success: no issues found in 26 source files
 | Check | Tool | Result |
 |---|---|---|
 | Lint | ruff 0.16.6 | no findings |
-| Format | ruff 0.16.6 | 91 files already formatted |
+| Format | ruff 0.16.6 | All files already formatted |
 | Types | mypy 2.3.1 | no issues in 26 source files |
 
 The configuration is in `ruff.toml` and `mypy.ini`, and the pinned versions are

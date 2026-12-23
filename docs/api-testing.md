@@ -1,6 +1,6 @@
 # API checks
 
-Use [the local OpenAPI explorer](http://127.0.0.1:8022/docs) for parameter names and [the collection](../postman/README.md) for executable examples.
+Use [the local OpenAPI explorer](http://127.0.0.1:8023/docs) for parameter names and [the collection](../postman/README.md) for executable examples.
 
 | Request | Expected result |
 |---|---|
