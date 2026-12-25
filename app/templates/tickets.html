@@ -1,6 +1,6 @@
 {% from 'ui.html' import icon,badge,options,pager,pin with context %}
 {% if t is defined %}
-<section class="panel"><div class="bar"><h2>{{t.title}}</h2>{{badge(t.status)}}</div>
+<section class="panel"><div class="bar"><h2>{{t.title}}</h2><div class="bar-meta">{{badge(t.status)}}{{badge(t.sla.overall_state)}}</div></div>
 <div class="facts">
 <div>Priority<strong>{{badge(t.priority)}}</strong></div>
 <div>Category<strong>{{t.category}}</strong></div>
@@ -19,16 +19,18 @@
 </tbody></table></div>
 {{pin('Ticket '~t.ticket_ref~' · '~t.priority~' · '~t.category~' · '~t.status~' · SLA '~t.sla.overall_state~' · created '~t.created_at~' UTC')}}
 </section>
-<section class="panel"><div class="bar"><h2>SLA deadlines</h2><small>Calendar time · clock starts at creation</small></div>
-<div class="facts">
-<div>First response due<strong>{{t.sla.response_due.strftime('%d %b %Y %H:%M')}} UTC</strong>{{badge(t.sla.response_state)}}</div>
-<div>Resolution due<strong>{{t.sla.resolution_due.strftime('%d %b %Y %H:%M')}} UTC</strong>{{badge(t.sla.resolution_state)}}</div>
-<div>Overall<strong>{{badge(t.sla.overall_state)}}</strong></div>
+<section class="panel ticket-sla"><div class="bar"><h2>SLA deadlines</h2><small>Calendar time · clock starts at creation</small></div>
+<div class="sla-bars">
+{% for key,label in [('response','First response'),('resolution','Resolution')] %}
+{% set state=t.sla[key~'_state'] %}
+{% set pct=t.sla[key~'_progress'] %}
+<div class="sla-item">
+<div class="sla-head"><b>{{label}}</b>{{badge(state)}}<small>Due {{t.sla[key~'_due'].strftime('%d %b %Y %H:%M')}} UTC</small></div>
+<div class="sla-track {{state}}" role="img" aria-label="{{label}}: {{pct}}% of the target window used"><i style="width:{{pct}}%"></i></div>
+<div class="sla-foot"><small>{{t.sla[key~'_target_minutes']}} minutes allowed</small><small>{% if state=='met' %}Within target{% elif state=='breached' %}Target missed{% else %}{{t.sla[key~'_minutes_left']}} minutes left{% endif %}</small></div>
 </div>
-<div class="scroll"><table><tr><th>Target</th><th>Allowed</th><th>Time left</th></tr>
-<tr><td>First response</td><td>{{t.sla.response_target_minutes}} minutes</td><td>{{t.sla.response_minutes_left}} minutes</td></tr>
-<tr><td>Resolution</td><td>{{t.sla.resolution_target_minutes}} minutes</td><td>{{t.sla.resolution_minutes_left}} minutes</td></tr>
-</table></div></section>
+{% endfor %}
+</div></section>
 <section class="panel"><div class="bar"><h2>Activity timeline</h2><small>{{t.events|length}} recorded events · history is never overwritten</small></div>
 <div class="timeline">
 {% for e in t.events %}<div><time>{{e.created_at}} UTC</time><b>{{e.author}}</b> {{badge(e.event_type)}}<br>{{e.note}}</div>
@@ -66,11 +68,19 @@
 <button>Create ticket</button></div></form>
 </section>
 {% else %}
-<section class="panel"><form class="filters inventory">
+<section class="panel" id="tickets">
+<nav class="sla-strip" aria-label="Filter tickets by SLA state">
+<span class="strip-label">SLA</span>
+{% for key,label in [('','All'),('open','Open'),('breached','Breached'),('at_risk','At risk'),('on_track','On track'),('met','Met')] %}
+<a href="?{{ change(sla=key, offset='') }}#tickets" class="chip-{{key or 'all'}}" {% if sla==key %}aria-current="page"{% endif %}>{{label}} <b>{{sla_counts[key or 'total']}}</b></a>
+{% endfor %}
+</nav>
+<form class="filters inventory">
 <input type="search" name="q" aria-label="Search tickets" placeholder="Reference, subject or reporter" value="{{q}}">
 <select name="priority" aria-label="Priority"><option value="">All priorities</option>{% for p in priorities %}<option value="{{p}}" {% if p==priority %}selected{% endif %}>{{p}}</option>{% endfor %}</select>
 <select name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{c}}" {% if c==category %}selected{% endif %}>{{c}}</option>{% endfor %}</select>
 <select name="status" aria-label="Status"><option value="">All statuses</option>{% for s in statuses %}<option value="{{s}}" {% if s==status %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+{% if sla %}<input type="hidden" name="sla" value="{{sla}}">{% endif %}
 <button>{{icon('filter')}} Apply</button><a href="/tickets">Clear</a></form>
 <div class="scroll"><table><thead><tr><th>Reference</th><th>Subject</th><th>Priority</th><th>Status</th><th>Category</th><th>SLA</th><th>Created</th></tr></thead>
 <tbody>{% for t in records %}<tr data-go="/tickets/{{t.id}}">
@@ -79,8 +89,8 @@
 <td>{{badge(t.priority)}}</td>
 <td>{{badge(t.status)}}</td>
 <td>{{t.category}}</td>
-<td>{{badge(t.sla.overall_state)}}</td>
+<td class="sla-cell">{{badge(t.sla.overall_state)}}<span class="meter {{t.sla.overall_state}}" title="Resolution window {{t.sla.resolution_progress}}% used" aria-hidden="true"><i style="width:{{t.sla.resolution_progress}}%"></i></span></td>
 <td>{{t.created_at.strftime('%d %b %H:%M')}} UTC</td></tr>
-{% else %}<tr><td colspan="7" class="empty">No tickets match these filters.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<tr><td colspan="7" class="empty">No tickets match these filters. <a href="/tickets">Clear filters</a></td></tr>{% endfor %}</tbody></table></div>
 {{pager()}}</section>
 {% endif %}

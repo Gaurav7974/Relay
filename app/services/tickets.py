@@ -29,6 +29,13 @@ TICKET_COLUMNS = (
     "resolved_at, closed_at, root_cause, resolution"
 )
 
+SLA_STATES = ("open", "on_track", "at_risk", "breached", "met")
+SLA_COLUMNS = (
+    "id, ticket_ref, title, category, priority, status, owner, "
+    "created_at, first_response_at, resolved_at, closed_at"
+)
+ORDER_BY = " ORDER BY FIELD(priority,'P1','P2','P3','P4'), created_at DESC, id DESC"
+
 EDITABLE_FIELDS = (
     "title",
     "description",
@@ -74,6 +81,16 @@ def check_status(value):
             400,
             "VALIDATION_ERROR",
             "status must be one of " + ", ".join(STATUSES),
+        )
+    return value
+
+
+def check_sla_state(value):
+    if value not in SLA_STATES:
+        raise Problem(
+            400,
+            "VALIDATION_ERROR",
+            "sla must be one of " + ", ".join(SLA_STATES),
         )
     return value
 
@@ -172,13 +189,61 @@ def detail(ticket_id):
     return ticket
 
 
+def _with_sla(found, moment):
+    for ticket in found:
+        ticket["sla"] = sla.compute(ticket, moment)
+    return found
+
+
+def _sla_view(moment):
+    found = _with_sla(rows("SELECT " + SLA_COLUMNS + " FROM tickets"), moment)
+    counts = dict.fromkeys(("total", "open", *SLA_STATES[1:]), 0)
+    counts["total"] = len(found)
+    for ticket in found:
+        if ticket["sla"]["is_open"]:
+            counts["open"] += 1
+        counts[ticket["sla"]["overall_state"]] += 1
+    return found, counts
+
+
+def _sla_matches(ticket, wanted):
+    if wanted == "open":
+        return ticket["sla"]["is_open"]
+    return ticket["sla"]["overall_state"] == wanted
+
+
+def desk_summary(moment=None, limit=5):
+    moment = moment or sla.now()
+    found, counts = _sla_view(moment)
+    risk = {"breached": 0, "at_risk": 1, "on_track": 2}
+    queue = sorted(
+        (ticket for ticket in found if ticket["sla"]["is_open"]),
+        key=lambda ticket: (
+            risk[ticket["sla"]["overall_state"]],
+            PRIORITIES.index(ticket["priority"]),
+            ticket["sla"]["resolution_due"],
+            ticket["id"],
+        ),
+    )
+    return {"counts": counts, "queue": queue[:limit]}
+
+
 def list_tickets(
-    *, priority=None, category=None, status=None, q=None, page=1, page_size=20
+    *,
+    priority=None,
+    category=None,
+    status=None,
+    sla_state=None,
+    q=None,
+    page=1,
+    page_size=20,
 ):
     if priority:
         check_priority(priority)
     if status:
         check_status(status)
+    if sla_state:
+        check_sla_state(sla_state)
 
     where = []
     args = []
@@ -197,18 +262,23 @@ def list_tickets(
 
     clause = (" WHERE " + " AND ".join(where)) if where else ""
     moment = sla.now()
-    total = rows("SELECT COUNT(*) AS n FROM tickets" + clause, args)[0]["n"]
-    found = rows(
-        "SELECT "
-        + TICKET_COLUMNS
-        + " FROM tickets"
-        + clause
-        + " ORDER BY FIELD(priority,'P1','P2','P3','P4'), created_at DESC, id DESC"
-        " LIMIT %s OFFSET %s",
-        args + [page_size, max(page - 1, 0) * page_size],
-    )
-    for ticket in found:
-        ticket["sla"] = sla.compute(ticket, moment)
+    offset = max(page - 1, 0) * page_size
+    base = "SELECT " + TICKET_COLUMNS + " FROM tickets" + clause + ORDER_BY
+    if sla_state:
+        # SLA state is derived from timestamps in Python, so filter before paging.
+        matched = [
+            ticket
+            for ticket in _with_sla(rows(base, args), moment)
+            if _sla_matches(ticket, sla_state)
+        ]
+        total = len(matched)
+        found = matched[offset : offset + page_size]
+    else:
+        total = rows("SELECT COUNT(*) AS n FROM tickets" + clause, args)[0]["n"]
+        found = _with_sla(
+            rows(base + " LIMIT %s OFFSET %s", args + [page_size, offset]), moment
+        )
+    _, sla_counts = _sla_view(moment)
     categories = [
         row["category"]
         for row in rows("SELECT DISTINCT category FROM tickets ORDER BY category")
@@ -219,6 +289,7 @@ def list_tickets(
         "page": page,
         "page_size": page_size,
         "categories": categories,
+        "sla_counts": sla_counts,
         "moment": moment,
     }
 

@@ -143,3 +143,30 @@ def test_naive_database_timestamps_are_read_as_utc():
     naive = datetime(2026, 12, 22, 10, 0)
     result = sla.compute(ticket(created_at=naive), CREATED + timedelta(minutes=1))
     assert result["response_due"] == CREATED + timedelta(minutes=30)
+
+
+def test_progress_reports_the_share_of_each_window_used():
+    open_ticket = sla.compute(ticket(), CREATED + timedelta(minutes=7, seconds=30))
+    assert open_ticket["response_progress"] == 25.0
+    assert open_ticket["resolution_progress"] == 1.6
+    resolved = sla.compute(
+        ticket(
+            status="RESOLVED",
+            first_response_at=CREATED + timedelta(minutes=10),
+            resolved_at=CREATED + timedelta(minutes=180),
+        ),
+        CREATED + timedelta(minutes=180),
+    )
+    assert resolved["response_progress"] == 33.3
+    assert resolved["resolution_progress"] == 37.5
+    late = sla.compute(
+        ticket(first_response_at=CREATED + timedelta(minutes=45)),
+        CREATED + timedelta(hours=2),
+    )
+    assert late["response_progress"] == 100.0
+    finished = sla.compute(
+        ticket(status="CLOSED", closed_at=CREATED + timedelta(minutes=10)),
+        CREATED + timedelta(minutes=10),
+    )
+    assert finished["response_progress"] == 100.0
+    assert finished["resolution_progress"] == 2.1

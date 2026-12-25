@@ -15,6 +15,37 @@
 {% endfor %}
 </div>
 
+<section class="panel desk-board" id="support">
+<div class="bar">
+<div><h2>Support desk</h2><small>Open tickets ranked by SLA risk</small></div>
+<a href="/tickets?sla=open">Open ticket queue {{icon('next')}}</a>
+</div>
+<nav class="board-stats" aria-label="Ticket SLA summary">
+{% for key,label,tone in [('open','Open','tone-open'),('breached','Breached','tone-bad'),('at_risk','At risk','tone-warn'),('on_track','On track','tone-pine'),('met','SLA met','tone-good')] %}
+<a href="/tickets?sla={{key}}" class="{{tone}}" aria-label="{{label}} tickets: {{desk.counts[key]}}"><b>{{desk.counts[key]}}</b><span>{{label}}</span></a>
+{% endfor %}
+</nav>
+{% if desk.queue %}
+<div class="scroll"><table>
+<thead><tr><th>Reference</th><th>Subject</th><th>Priority</th><th>Owner</th><th>SLA</th><th>Resolution due</th><th></th></tr></thead>
+<tbody>
+{% for t in desk.queue %}
+<tr data-go="/tickets/{{t.id}}">
+<td><a class="ref" href="/tickets/{{t.id}}">{{t.ticket_ref}}</a></td>
+<td class="wrap">{{t.title}}</td>
+<td>{{badge(t.priority)}}</td>
+<td>{{t.owner}}</td>
+<td>{{badge(t.sla.overall_state)}}</td>
+<td>{{t.sla.resolution_due.strftime('%d %b %H:%M')}} UTC</td>
+<td>{{icon('right')}}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<p class="empty">No open tickets. The support queue is clear.</p>
+{% endif %}
+</section>
+
 <div class="split">
 <section class="panel chart">
 <div class="bar"><h2>Stay activity</h2><div class="legend"><span>Booked rooms</span><span>Departures</span></div></div>

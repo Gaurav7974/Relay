@@ -224,6 +224,7 @@ def ticket_list(
     priority: str | None = None,
     category: str | None = None,
     status: str | None = None,
+    sla: str | None = None,
     page: int = Query(1, ge=1, le=1000000),
     page_size: int = Query(20, ge=1, le=100),
 ):
@@ -231,6 +232,7 @@ def ticket_list(
         priority=priority,
         category=category,
         status=status,
+        sla_state=sla,
         page=page,
         page_size=page_size,
     )

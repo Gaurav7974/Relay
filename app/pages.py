@@ -41,7 +41,7 @@ NAV_GROUPS = [
 ]
 
 PAGE_DESCRIPTIONS = {
-    "overview": "Booking activity and payment performance",
+    "overview": "Stay activity, support SLA and payment performance",
     "reservations": "Find a guest, manage a stay or review its payment history",
     "tickets": "Support tickets with SLA deadlines and a full activity history",
     "payments": "Compare attempts, refunds and gateway settlement records",
@@ -113,7 +113,10 @@ def page(request, title, **values):
     is_demo = demo()
 
     def change(**params):
-        return request.url.include_query_params(**params).query
+        kept = {key: value for key, value in params.items() if value}
+        dropped = [key for key in params if key not in kept]
+        url = request.url.remove_query_params(dropped) if dropped else request.url
+        return url.include_query_params(**kept).query
 
     return templates.TemplateResponse(
         request,
@@ -157,6 +160,7 @@ def overview(request: Request, days: int = 14, queue: str = "recent"):
         records=result["records"][:6],
         queue=queue,
         filters=filters,
+        desk=cases.desk_summary(),
         pulse=None if demo() else console.api_pulse(),
         **console.overview(days if days in (7, 14, 30) else 14),
     )
@@ -312,12 +316,14 @@ def ticket_index(
     priority: str = "",
     category: str = "",
     status: str = "",
+    sla: str = "",
     offset: int = Query(1, ge=1, le=1000000),
 ):
     result = cases.list_tickets(
         priority=priority or None,
         category=category or None,
         status=status or None,
+        sla_state=sla or None,
         q=q.strip() or None,
         page=offset,
         page_size=15,
@@ -329,6 +335,7 @@ def ticket_index(
         priority=priority,
         category=category,
         status=status,
+        sla=sla,
         page_number=offset,
         records=result["items"],
         more=result["total"] > offset * 15,
@@ -336,6 +343,7 @@ def ticket_index(
         categories=result["categories"],
         priorities=cases.PRIORITIES,
         statuses=cases.STATUSES,
+        sla_counts=result["sla_counts"],
     )
 
 

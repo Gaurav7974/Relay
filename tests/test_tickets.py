@@ -1,3 +1,4 @@
+import re
 from uuid import uuid4
 
 import pytest
@@ -5,6 +6,7 @@ from fastapi.testclient import TestClient
 
 from app import db
 from app.main import app
+from app.services import tickets as cases
 from db.init import install
 
 
@@ -143,6 +145,113 @@ def test_list_filters_by_priority_category_and_status(lab):
     assert listed["items"][0]["priority"] == "P1"
     assert listed["items"][0]["category"] == category
     assert all("sla" in item for item in listed["items"])
+
+
+def test_sla_filter_and_counts_reconcile(lab):
+    client = TestClient(app)
+    category = "Sla" + uuid4().hex[:6]
+    created = client.post(
+        "/api/tickets", json=new_ticket(category=category, priority="P1")
+    )
+    assert created.status_code == 201
+
+    summary = cases.desk_summary(limit=10000)
+    counts = summary["counts"]
+    assert counts["total"] == sum(
+        counts[key] for key in ("on_track", "at_risk", "breached", "met")
+    )
+    for state in ("open", "on_track", "at_risk", "breached", "met"):
+        listed = cases.list_tickets(sla_state=state, page_size=10000)
+        assert listed["total"] == counts[state]
+        assert listed["sla_counts"] == counts
+        for ticket in listed["items"]:
+            expected = (
+                ticket["sla"]["is_open"]
+                if state == "open"
+                else ticket["sla"]["overall_state"] == state
+            )
+            assert expected
+
+    combined = cases.list_tickets(
+        category=category,
+        priority="P1",
+        sla_state="on_track",
+        page_size=10000,
+    )
+    assert combined["total"] == 1
+    assert combined["items"][0]["category"] == category
+    listed = client.get(
+        "/api/tickets", params={"sla": "breached", "page_size": 1}
+    ).json()
+    assert listed["total"] == counts["breached"]
+    assert client.get("/api/tickets", params={"sla": "bogus"}).status_code == 400
+    assert client.get("/tickets", params={"sla": "bogus"}).status_code == 400
+
+
+def test_desk_summary_queue_ranks_open_tickets_by_risk(lab):
+    client = TestClient(app)
+    category = "Queue" + uuid4().hex[:6]
+    for priority in ("P4", "P1"):
+        assert (
+            client.post(
+                "/api/tickets", json=new_ticket(category=category, priority=priority)
+            ).status_code
+            == 201
+        )
+
+    summary = cases.desk_summary(limit=10000)
+    queue = summary["queue"]
+    risk = {"breached": 0, "at_risk": 1, "on_track": 2}
+    priority = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
+    assert len(queue) == summary["counts"]["open"]
+    assert all(ticket["sla"]["is_open"] for ticket in queue)
+    order = [
+        (
+            risk[ticket["sla"]["overall_state"]],
+            priority[ticket["priority"]],
+            ticket["sla"]["resolution_due"],
+            ticket["id"],
+        )
+        for ticket in queue
+    ]
+    assert order == sorted(order)
+    assert [
+        ticket["priority"] for ticket in queue if ticket["category"] == category
+    ] == [
+        "P1",
+        "P4",
+    ]
+    brief = cases.desk_summary(limit=2)["queue"]
+    assert [ticket["id"] for ticket in brief] == [ticket["id"] for ticket in queue[:2]]
+
+
+def test_pages_show_support_board_sla_filters_and_progress(lab):
+    client = TestClient(app)
+    ticket_id = client.post("/api/tickets", json=new_ticket(priority="P1")).json()["id"]
+    home = client.get("/").text
+    assert "Support desk" in home
+    for state in ("open", "breached", "at_risk", "on_track", "met"):
+        assert f'href="/tickets?sla={state}"' in home
+    counts = [
+        int(value)
+        for value in re.findall(
+            r'aria-label="(?:Open|Breached|At risk|On track|SLA met) tickets: (\d+)"',
+            home,
+        )
+    ]
+    assert len(counts) == 5
+    total = db.rows("SELECT COUNT(*) AS n FROM tickets")[0]["n"]
+    assert sum(counts[1:]) == total
+
+    listed = client.get("/tickets", params={"sla": "on_track", "q": "Payment"})
+    assert listed.status_code == 200
+    html = listed.text
+    assert 'aria-current="page"' in html
+    assert 'name="sla" value="on_track"' in html
+    assert "?q=Payment#tickets" in html
+    detail = client.get(f"/tickets/{ticket_id}").text
+    assert "sla-track" in detail
+    assert "minutes allowed" in detail
 
 
 def test_validation_and_missing_records(lab):

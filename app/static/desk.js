@@ -203,17 +203,19 @@ function drawCharts() {
     const step = (width-62)/(data.length-1);
     const x = i => 36+i*step;
     const y = v => bottom-(bottom-top)*v/max;
+    const tokens = getComputedStyle(document.documentElement);
+    const token = name => tokens.getPropertyValue(name).trim();
     for (let i=0;i<=4;i++) {
       const v = i*max/4;
-      node(svg,"line",{x1:36,x2:width-22,y1:y(v),y2:y(v),stroke:"#dce3ec","stroke-dasharray":"4 4"});
+      node(svg,"line",{x1:36,x2:width-22,y1:y(v),y2:y(v),stroke:token("--chart-grid"),"stroke-dasharray":"4 4"});
       node(svg,"text",{x:26,y:y(v)+4,"text-anchor":"end"}).textContent=v;
     }
     for (const key of ["occupied","departures"]) {
-      line(svg,data.map((d,i) => [x(i),y(d[key])]),key==="occupied"?"#335eea":"#0a9e8c","fill"+key,bottom);
+      line(svg,data.map((d,i) => [x(i),y(d[key])]),token(key==="occupied"?"--series-booked":"--series-departures"),"fill"+key,bottom);
     }
     data.forEach((d,i) => {
       if (i%Math.ceil(63/step)===0) node(svg,"text",{x:x(i),y:height-6,"text-anchor":"middle"}).textContent=d.label;
-      const marker = node(svg,"line",{x1:x(i),x2:x(i),y1:top,y2:bottom,stroke:"#8795ad",opacity:0});
+      const marker = node(svg,"line",{x1:x(i),x2:x(i),y1:top,y2:bottom,stroke:token("--chart-marker"),opacity:0});
       const hit = node(svg,"rect",{x:x(i)-step/2,y:0,width:step,height:bottom,fill:"transparent",cursor:"pointer"});
       hit.onpointerenter = () => {
         marker.setAttribute("opacity","1");

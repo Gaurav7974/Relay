@@ -41,6 +41,16 @@ def state(created_at, minutes, done_at, moment):
     return ("at_risk" if elapsed >= used else "on_track"), due, left
 
 
+def used_percent(created_at, minutes, done_at, is_open, moment):
+    if done_at is not None:
+        used = (done_at - created_at).total_seconds()
+    elif is_open:
+        used = (moment - created_at).total_seconds()
+    else:
+        used = minutes * 60
+    return round(max(0.0, min(1.0, used / (minutes * 60))) * 100, 1)
+
+
 def compute(ticket, moment=None):
     moment = as_utc(moment or now())
     created_at = as_utc(ticket["created_at"])
@@ -85,5 +95,11 @@ def compute(ticket, moment=None):
         "overall_state": overall,
         "response_minutes_left": response_left,
         "resolution_minutes_left": resolution_left,
+        "response_progress": used_percent(
+            created_at, limits["first_response"], responded_at, is_open, moment
+        ),
+        "resolution_progress": used_percent(
+            created_at, limits["resolution"], resolution_done, is_open, moment
+        ),
         "elapsed_minutes": int((moment - created_at).total_seconds() // 60),
     }

@@ -4,8 +4,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="/static/sail.svg">
+<link rel="icon" href="/static/relay.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0e231c">
 <title>{{title}} · Relay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/static/desk.css">
 <script defer src="/static/desk.js"></script>
 </head>
@@ -14,7 +18,7 @@
 
 <aside id="sidebar">
 <a class="brand" href="/">
-<svg viewBox="0 0 40 40" width="36" aria-hidden="true"><path fill="#679aff" d="M3 26 21 3v23z"/><path fill="#78e4d6" d="M24 10 37 26H24z"/><path fill="white" d="M2 29h36l-7 7H10z"/></svg>
+<svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#17594a"/><path d="M10 13.5 18 8l8 5.5M10 20l8-5.5 8 5.5" fill="none" stroke="#fbfdfa" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="26.5" r="2.7" fill="#efb65e"/></svg>
 Relay
 </a>
 <nav>
@@ -43,7 +47,7 @@ Relay
 <div class="crumb">Support console {{icon('right')}} <b>{{title}}</b></div>
 <button id="finder" class="finder">{{icon('search')}} Search workspace <kbd>Ctrl K</kbd></button>
 <button class="quiet" id="refresh" aria-label="Refresh page" title="Refresh page">{{icon('refresh')}}</button>
-<a class="health" href="/health" title="Check API and database"><i></i><span>Checking</span></a>
+<a class="health" href="/health" title="Check API and database" aria-label="API and database health"><i></i><span>Checking</span></a>
 </header>
 
 <main id="main">
