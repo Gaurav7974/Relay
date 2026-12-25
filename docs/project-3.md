@@ -29,8 +29,10 @@ calculated from the ticket's creation time, its priority and the targets in
 - **Met** - the answer was recorded before the target.
 
 Filter the list by priority, category or status and show that the count
-changes. Then explain that the targets are calendar time and the clock never
-pauses, even while you are waiting for the guest to answer.
+changes. The SLA chips above the table filter the queue by state
+(`?sla=breached`, `at_risk`, `on_track`, `open`, `met`) and their counts match
+the same totals. Then explain that the targets are calendar time and the clock
+never pauses, even while you are waiting for the guest to answer.
 
 **What to say:** the priority is not a feeling. It decides two deadlines, and
 the deadlines are what the team is measured against.
@@ -49,7 +51,7 @@ The root cause and the resolution are on the ticket itself, so the case can be
 read without leaving the screen.
 
 **What to say:** this is not practice data. It is a real bug in the inherited
-Project 2 code, found by probing the running application, and the ticket is a
+LogTrail code, found by probing the running application, and the ticket is a
 row in the same table the tracker reads.
 
 ## 3. A ticket, end to end
@@ -62,8 +64,8 @@ Open it again and read the ticket screen from the top:
 - the reference, the complaint, the priority, the category, the owner;
 - the linked booking, which jumps to the reservation;
 - the timestamps: created, first response, resolved, closed;
-- the **SLA deadlines** panel, with the due time and the state for the response
-  and for the resolution;
+- the **SLA deadlines** panel, with the due time, state and progress bar for
+  the response and for the resolution;
 - the **activity timeline**, which only ever grows.
 
 Add a work note. The timeline gains a row and the earlier rows do not change.
@@ -143,7 +145,7 @@ traces, and show the events for that request: the request start, the domain
 events, the request end with the duration and the status.
 
 This is the link between what a guest saw and what the application did, and it
-is what the Project 2 investigations were built on.
+is what the LogTrail investigations were built on.
 
 ## 8. The safety of a public demonstration
 

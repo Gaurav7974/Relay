@@ -10,12 +10,17 @@ test at `http://127.0.0.1:8023`, `APP_MODE=lab` unless a case says otherwise.
 **Evidence** refers to a command output, a test name, a request id or a
 screenshot that exists.
 
-**Suite result, 23 December 2026.** `docker compose exec app python -m pytest -q`
-returned **59 passed** in 19.24 s: `test_console.py` 2, `test_logging.py` 6,
-`test_lock_timeout.py` 4, `test_panel_workflows.py` 8, `test_sla.py` 15,
-`test_tickets.py` 9, `test_traffic.py` 8, `test_workflows.py` 7.
+**Suite result, 25 December 2026 (after the dashboard redesign).**
+`docker compose exec -T app python -m pytest -q` returned **63 passed** in
+14.20 s: `test_console.py` 2, `test_logging.py` 6, `test_lock_timeout.py` 4,
+`test_panel_workflows.py` 8, `test_sla.py` 16, `test_tickets.py` 12,
+`test_traffic.py` 8, `test_workflows.py` 7. The earlier 23 December run
+returned 59 passed in 19.24 s, with `test_sla.py` at 15 and `test_tickets.py`
+at 9. See [docs/verification.md](../docs/verification.md) for the full
+re-verification record.
 
-**Postman result, 23 December 2026.** `python scripts/run_postman.py` ran the
+**Postman result, 23 December 2026 (not re-run after the 25 December redesign).**
+`python scripts/run_postman.py` ran the
 collection against all three gateway modes: success 14 requests and 42
 assertions, decline 6 requests and 18 assertions, timeout_after_charge 7
 requests and 21 assertions. **0 failed** in every folder.
@@ -37,13 +42,13 @@ requests and 21 assertions. **0 failed** in every folder.
 | TC-013 | Revenue reporting | A successful payment just before the IST day boundary | Read the revenue report for that IST date | The payment appears on the IST date it settled, not the UTC date | Moving the payment across the boundary moved the revenue by 3360 to the later day | PASS | `tests/test_workflows.py::test_ist_day` |
 | TC-014 | Reservation search | Several stays in the database | Search by reference, last name and phone | Only the matching stays are returned | Collection folder `success`: 14 requests, 42 assertions, 0 failed | PASS | `python scripts/run_postman.py` |
 | TC-015 | Ticket workflow | Lab running | Create a ticket, add a work note, change the status, read it back | Status changes are recorded, the history keeps every event in order | History grew `created, note, note` and the first event was unchanged | PASS | `tests/test_tickets.py::test_work_note_records_the_first_response_and_keeps_history` |
-| TC-016 | SLA calculation | Controlled timestamps | Run the SLA test module | New, at risk, breached, met, missing timestamp and cross midnight cases behave as documented | 15 tests passed, covering every documented rule | PASS | `tests/test_sla.py` |
+| TC-016 | SLA calculation | Controlled timestamps | Run the SLA test module | New, at risk, breached, met, missing timestamp, cross midnight and progress-fraction cases behave as documented | 16 tests passed, covering every documented rule | PASS | `tests/test_sla.py` |
 | TC-017 | Ticket workflow | Several tickets | Filter the ticket list by priority, category and status | Only the matching tickets are returned | Filtered list returned exactly the one matching ticket | PASS | `tests/test_tickets.py::test_list_filters_by_priority_category_and_status` |
 | TC-018 | Escalation | An open ticket | Escalate with a developer note | The status becomes ESCALATED and the note is kept in the history | Status `ESCALATED`, the escalation note is in the events | PASS | `tests/test_tickets.py::test_escalation_records_the_developer_note` |
 | TC-019 | Tracker | The tracker built from the lab database | Run the tracker verification | Every status in the workbook matches the application | 13 tickets compared, no mismatch; 84 live formulas, 2 real pivot tables | PASS | `python scripts/verify_tracker.py` |
 | TC-020 | Public demonstration | `APP_MODE=demo` | Post to a write route | 403 READ_ONLY, no change to the data | 403 with the code `READ_ONLY` | PASS | `tests/test_tickets.py::test_demo_mode_refuses_writes` |
 | TC-021 | Regression for the fixed defect | The defect from Project 2 and its regression test | Run the regression test on the affected version and on the fixed version | The test fails before the fix and passes after | On the pre-fix build: 5 failed, 5 passed, 95.66 s. On the fixed build: 5 passed, 7.39 s. Evidence in `investigations/evidence/before-fix.txt` and `after-fix.txt` | PASS | `tests/test_lock_timeout.py`, `tests/test_logging.py::test_a_failed_rollback_keeps_the_original_error` |
-| TC-022 | Release smoke test | A deployed public demonstration | Follow `deployment/smoke-test-checklist.md` | Every check passes on the public URL | Not run. Nothing has been deployed and no account has been created | NOT RUN | |
+| TC-022 | Release smoke test | A deployed public demonstration | Follow `deployment/smoke-test-checklist.md` | Every check passes on the public URL | Ran on 24 December 2026 and again on 25 December 2026 after the redesign: `/health` 200 `demo`, public pages 200, private pages 404, writes 403 `READ_ONLY` | PASS | `deployment/railway.md` |
 | TC-023 | Booking under lock contention | A room row held by another session | Book the room while the lock is held | 409 with the code `BUSY`, in seconds rather than in half a minute | 409 `BUSY` after 8.0 seconds, against 500 `INTERNAL_ERROR` after 30.1 seconds before the fix | PASS | `tests/test_lock_timeout.py::test_lock_wait_answers_with_a_retryable_conflict`, `investigations/evidence/after-fix-repro.txt` |
 | TC-024 | Log evidence | A transaction refused by the database | Read the log lines for the failed request | The log names the database error that refused it | `transaction_rollback` with `error_code` `DB_1205`. Before the fix the request produced no rollback line at all | PASS | `tests/test_lock_timeout.py::test_lock_wait_is_named_in_the_log` |
 | TC-025 | Error reporting | A connection the driver has already dropped | Let a transaction fail on that connection | The original error survives and the rollback failure is logged separately | The original `OperationalError` is raised, and `transaction_rollback_failed` is logged. Before the fix the rollback failure replaced it with `InterfaceError(0, '')` | PASS | `tests/test_logging.py::test_a_failed_rollback_keeps_the_original_error` |

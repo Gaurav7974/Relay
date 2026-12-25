@@ -18,6 +18,30 @@ or a real service level, and no performance of any business is claimed. The
 project is **not affiliated with HotelKey** and reuses none of its name, logo,
 screens or data.
 
+**Live read-only demo:** <https://relay-production-e2fcf68b.up.railway.app>.
+It runs in `APP_MODE=demo` with synthetic data and refuses every write. The
+demo is hosted on a Railway trial workspace, so the URL may stop if trial
+credit runs out; the source and setup steps stay here.
+
+## Contents
+
+- [Why it exists](#why-it-exists)
+- [What this project demonstrates](#what-this-project-demonstrates)
+- [The completed case: RCA-001](#the-completed-case-rca-001)
+- [Dashboard design](#dashboard-design)
+- [Architecture](#architecture)
+- [Database relationships](#database-relationships)
+- [Setup](#setup)
+- [Testing](#testing)
+- [Code style and checks](#code-style-and-checks)
+- [The tracker](#the-tracker)
+- [Deployment](#deployment)
+- [The three projects](#the-three-projects)
+- [What the owner did and what the assistant did](#what-the-owner-did-and-what-the-assistant-did)
+- [Known limitations](#known-limitations)
+- [Review these files before presenting the project](#review-these-files-before-presenting-the-project)
+- [Data disclosure](#data-disclosure)
+
 ## Why it exists
 
 The job listing for a Technical Analyst asks for someone who can troubleshoot
@@ -33,10 +57,10 @@ evidence is real evidence.
 
 | Job requirement | Where it is covered |
 |---|---|
-| Troubleshoot application and database problems | SQL Incident Investigation and LogTrail |
-| Write and optimise SQL | SQL Incident Investigation |
+| Troubleshoot application and database problems | Aster Stay Support Lab and LogTrail |
+| Write and optimise SQL | Aster Stay Support Lab |
 | Analyse logs, backend data and system behaviour | LogTrail |
-| Correct backend data and validate the fix | SQL Incident Investigation and Relay |
+| Correct backend data and validate the fix | Aster Stay Support Lab and Relay |
 | Monitor tickets and resolve within SLA | **Relay** |
 | Document investigations and root causes | All three projects |
 | Work with Product, Development, QA and DevOps | Escalation notes in LogTrail and Relay |
@@ -62,8 +86,8 @@ evidence is real evidence.
   checklist, a defect template, a rollback plan and a post-release checklist.
 - **Technical documentation.** Rules written before the code, decisions
   recorded with their reasons, and a handoff note for the next person.
-- **One real investigation, end to end.** A defect in the inherited API & Log
-  Diagnostics code, found by probing the running application, explained with log lines and
+- **One real investigation, end to end.** A defect in the inherited LogTrail
+  code, found by probing the running application, explained with log lines and
   database rows, fixed, covered by regression tests that fail without the fix,
   and released with the whole document chain. That is the section below.
 
@@ -102,13 +126,31 @@ The ticket is a real row in the application, reference RCA-001, with six events
 in its history and both SLA targets met. The tracker reads it like any other
 ticket.
 
+![Operations overview with the Support desk SLA board above the stay charts](docs/screenshots/overview.png)
+
 ![RCA-001, the investigated case, with its SLA deadlines and activity timeline](docs/screenshots/ticket-rca-001.png)
 
 ![The RCA-001 investigation worksheet](docs/screenshots/investigations-rca-001.png)
 
-![Ticket queue with priority, status and SLA state](docs/screenshots/tickets-list.png)
+![Ticket queue with SLA filter chips and progress meters](docs/screenshots/tickets-list.png)
 
-![Ticket detail with SLA deadlines and the activity timeline](docs/screenshots/ticket-detail.png)
+![Ticket detail with SLA progress bars and the activity timeline](docs/screenshots/ticket-detail.png)
+
+The other two worksheets, [RCA-002](investigations/RCA-002.md) and
+[RCA-003](investigations/RCA-003.md), are blank practice templates. RCA-001 is
+the only completed investigation. The eight empty working templates are in
+[`templates/`](templates/).
+
+## Dashboard design
+
+The operator console is designed as a support-desk signal board rather than a
+generic admin template: the **Support desk** panel on the overview puts open
+ticket counts and an urgency-ranked queue above the charts; the Tickets page
+adds `?sla=breached|at_risk|on_track|open|met` filter chips that share the same
+totals; and ticket detail shows how much of each SLA window has been used.
+Filtering and the queue are server-rendered and work without JavaScript. The
+token set, type pairing (Archivo, IBM Plex Sans and IBM Plex Mono) and layout
+rules are recorded in [DESIGN.md](DESIGN.md).
 
 ## Architecture
 
@@ -162,20 +204,43 @@ relay/
   docs/                   rules, handoff and verification notes
 ```
 
+```mermaid
+flowchart LR
+    Client["Browser / API client / Postman"] --> MW["Middleware<br/>request id · occurrence · JSON logs · demo guard"]
+    MW --> API["app/main.py<br/>JSON API, health, ticket routes"]
+    MW --> Pages["app/pages.py<br/>operator screens"]
+    API --> Services["app/services/<br/>reservations · billing · guests · tickets · sla"]
+    Pages --> Services
+    Pages --> Console["app/services/<br/>console · diagnostics · logs"]
+    Services --> DB[("MySQL 8<br/>UTC · READ COMMITTED")]
+    Services --> Gateway["app/gateway.py<br/>mock gateway"]
+    Gateway --> DB
+    Console --> DB
+    Console --> Logs[("logs/app.log")]
+    Services -. log_event .-> Logs
+```
+
 Both the JSON API and the HTML screens call the same functions in
 `app/services/`, so the screen and the API cannot drift apart.
 
 ## Database relationships
 
-```text
-guests 1 ──< reservations >── 1 rooms
-                │  │
-                │  └──< refunds >── payments
-                │  └──< payments
-                └──< tickets >── ticket_events
-                                  data_corrections ──> tickets
-gateway_transactions   the mock gateway's own ledger, written on its own connection
+```mermaid
+erDiagram
+    guests ||--o{ reservations : "guest_id"
+    rooms ||--o{ reservations : "room_id"
+    reservations ||--o{ payments : "reservation_id"
+    reservations ||--o{ refunds : "reservation_id"
+    payments ||--o{ refunds : "payment_id"
+    reservations |o--o{ tickets : "reservation_id (optional)"
+    tickets ||--o{ ticket_events : "ticket_id"
+    tickets ||--o{ data_corrections : "ticket_id"
+    payments ||..o| gateway_transactions : "gateway_txn_id / idempotency_key"
+    refunds ||..o| gateway_transactions : "gateway_refund_id / idempotency_key"
 ```
+
+`gateway_transactions` is the mock gateway's own ledger, written on its own
+connection; it has no foreign key to the application tables.
 
 | Table | Purpose | Notable rules |
 |---|---|---|
@@ -237,6 +302,23 @@ refunds against the business rules. The tracker check compared 13 tickets and
 found **no mismatch** between the workbook and the application. The full list
 of cases is in [release/test-case-register.md](release/test-case-register.md).
 
+**Re-verified 24 December 2026.** The same commands were run again in the
+rebuilt local stack: **59 passed**, 1 warning in 14.02 s; `db.validate`
+reported `Validated 50000 seed stays, 49093 attempts, 2464 refunds`;
+`python scripts/run_postman.py` ran 27 requests and 81 assertions with **0
+failed**; `python scripts/verify_tracker.py` re-read the workbook (`4 pivot
+table parts`, `3 pivot cache parts`, `84 live formulas`, `13` tickets compared)
+and printed `Every workbook status matches the application for the same input`.
+
+**Re-verified 25 December 2026, after the dashboard redesign.** The suite now
+has **63 passed** in 14.20 s (`test_sla` 16, `test_tickets` 12, the other six
+files unchanged); the three new ticket tests cover the SLA filter and counts,
+the Support desk queue ordering, and the rendered board, chips and progress
+bars. The local stack and the live demo were browser-checked at desktop
+(1440 px) and mobile (390 px) with zero console errors. GitHub Actions CI runs
+ruff, mypy and pytest against MySQL 8.0; see
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+
 ## Code style and checks
 
 The code is written to be readable by one person in one sitting. The tools
@@ -249,10 +331,10 @@ py -m ruff format --check .                 # format
 py -m mypy app db scripts                    # types
 ```
 
-| Check | Result on 23 December 2026 |
+| Check | Result on 25 December 2026 |
 |---|---|
 | `ruff check` | no findings |
-| `ruff format --check` | All files already formatted |
+| `ruff format --check` | 87 files already formatted |
 | `mypy app db scripts` | no issues in 26 source files |
 
 The configuration is in `ruff.toml` and `mypy.ini`. The refactor that produced
@@ -288,12 +370,22 @@ application for the same input`.
 
 ## Deployment
 
-Nothing has been deployed, no account has been created and no paid resource has
-been started. [deployment/README.md](deployment/README.md) compares Railway,
-Aiven, Render and Fly.io against their own current documentation, with the
-limits each one actually has. Railway's Free plan is the recommendation for a
-no-card public demonstration, because it is the only one checked that offers
-Docker, a persistent MySQL 8 and a free tier together.
+The read-only demo is live at
+[relay-production-e2fcf68b.up.railway.app](https://relay-production-e2fcf68b.up.railway.app),
+first deployed from the local tree with the Railway CLI on 24 December 2026
+and redeployed with the redesigned dashboard on 25 December 2026.
+[deployment/railway.md](deployment/railway.md) records the setup and the
+checks that were run against it. Because the account's plan rejected a second
+service, MySQL 8 and the app run in one container
+([deployment/railway/Dockerfile](deployment/railway/Dockerfile)) with a 0.5 GB
+volume. The Railway CLI created no repository secrets; the public source is at
+[github.com/Gaurav7974/Relay](https://github.com/Gaurav7974/Relay).
+
+[deployment/README.md](deployment/README.md) compares Railway, Aiven, Render
+and Fly.io against their own current documentation, with the limits each one
+actually has. Railway's Free plan is the recommendation for a no-card public
+demonstration, because it is the only one checked that offers Docker, a
+persistent MySQL 8 and a free tier together.
 
 The public demonstration runs in `APP_MODE=demo`: every write returns 403
 `READ_ONLY`, the private diagnostic pages return 404, and `/openapi.json` is
@@ -305,8 +397,8 @@ The checks are in [deployment/smoke-test-checklist.md](deployment/smoke-test-che
 
 | Project | Repository | Output |
 |---|---|---|
-| SQL Incident Investigation | `sql-incident-investigation` | SQL incident investigation: five data incidents and one slow query, each with its own report |
-| LogTrail | `logtrail` | API and log diagnostics: three failures traced through the log, plus the Postman collection |
+| Aster Stay Support Lab | `aster-stay-sql-investigation` | SQL investigation baseline: 50,000-booking MySQL lab with FastAPI pages/API, 62 tests, clean-data validator and six blank `INC`/`PERF` templates; completed reports are not published yet |
+| LogTrail | `logtrail` | API and log diagnostics: standalone booking lab with request-ID tracing, the Postman collection (27 requests) and three blank RCA worksheets; no completed cases yet |
 | Relay | **this repository** | One ticket taken from the report to a validated fix, with the SLA tracker, the release documentation and the hosting preparation |
 
 This repository carries its own copy of the LogTrail hotel booking
@@ -371,7 +463,7 @@ in `investigations/evidence/` is command output rather than narrative.
   The application uses the real clock, so they drift apart over time. The
   workbook says so in its own instructions.
 - The `tickets` table has no secondary index. The dataset is small and
-  SPEC.md keeps indexing for SQL Incident Investigation.
+  SPEC.md keeps indexing for Aster Stay Support Lab.
 - The seeded practice tickets are dated relative to the moment the seed runs,
   so re-seeding changes their timestamps. The stays keep a fixed seed. The
   RCA-001 ticket keeps fixed dates, because it records a real event.
@@ -380,8 +472,9 @@ in `investigations/evidence/` is command output rather than narrative.
   threshold is `DB_LOCK_WAIT_SECONDS`.
 - A deadlock, MySQL error 1213, would still reach the guest as a 500. It was
   never reproduced, so it was not mapped.
-- The ticket screens filter by priority, category and status, with a text
-  match on the reference, subject or reporter. There is no date filter.
+- The ticket screens filter by priority, category, status and SLA state
+  (`?sla=breached|at_risk|on_track|open|met`), with a text match on the
+  reference, subject or reporter. There is no date filter.
 - Nothing here has been reviewed by a second person.
 
 ## Review these files before presenting the project

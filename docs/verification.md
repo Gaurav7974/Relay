@@ -208,3 +208,29 @@ fixed build. The output of both runs is kept in
 - How often a real lock wait happens in the demonstration dataset. The
   evidence log is short and the traffic generator does not create contention
   on purpose.
+
+## Re-verification - 24 December 2026
+
+Re-ran the checks on the rebuilt local stack (`harbor-p3`, MySQL on 3323,
+application on 8023):
+
+- `docker compose exec -T app python -m pytest -q`: 59 passed, 1 Starlette TestClient deprecation warning, in 14.02 s.
+- `docker compose exec -T app python -m db.validate`: `Validated 50000 seed stays, 49093 attempts, 2464 refunds`.
+- `python scripts/run_postman.py`: 27 requests, 81 assertions, 0 failed across the `success`, `decline` and `timeout_after_charge` folders.
+- `python scripts/verify_tracker.py`: `Pivot table parts: 4 pivot cache parts: 3`, `Live formulas in the register: 84`, `Tickets compared: 13`, `Every workbook status matches the application for the same input`.
+- `ruff check .`: `All checks passed!`; `ruff format --check .`: `87 files already formatted`; `mypy app db scripts`: `Success: no issues found in 26 source files`.
+- The demo-mode container check was repeated with `investigations/demo-mode-check.py`: `/openapi.json`, `/logs`, `/traces`, `/activity`, `/payments` and `/investigations` returned 404, `/tickets` and `/tickets/13` returned 200, and `POST /api/tickets` returned 403 `READ_ONLY`.
+- Fresh browser captures of `/tickets`, `/tickets/3`, `/tickets/13`, `/tickets/new` and `/investigations` (with the RCA-001 worksheet loaded into browser-local storage key `harbor.RCA-001`) rendered the Relay brand with zero console errors.
+
+## Re-verification - 25 December 2026 (dashboard redesign)
+
+Re-ran the checks on the rebuilt local stack and the redeployed live demo:
+
+- `docker compose up -d --build app`: rebuilt container healthy (`{"status":"ok","database":"ok","mode":"lab"}`), new Support desk, SLA chips and progress bars served on port 8023.
+- `docker compose exec -T app python -m pytest -q`: **63 passed**, 1 Starlette TestClient deprecation warning, in 14.20 s. The four added tests cover SLA progress fractions (`tests/test_sla.py`) and the SLA filter and counts, Support desk queue ordering, and the rendered board, chips and progress bars (`tests/test_tickets.py`).
+- Host `python -m pytest -q` against the local MySQL: 63 passed.
+- `ruff check .`: `All checks passed!`; `ruff format --check .`: `87 files already formatted`; `mypy app db scripts`: `Success: no issues found in 26 source files`.
+- Browser (Chrome): local lab and live demo checked at 1440 px and 390 px. The overview Support desk shows the open/breached/at risk/on track/met counts and the five-row urgency queue; `/tickets?sla=breached` marks the Breached chip as current and returns the matching rows; `/tickets/3` renders the First response and Resolution SLA progress bars; no horizontal overflow and zero console errors.
+- Live demo, 25 December 2026 build (Railway deployment `5e162e0f-1e96-4426-81cd-76ff65016659`, status SUCCESS): `/health` 200 `{"status":"ok","database":"ok","mode":"demo"}`; `/tickets?sla=breached` and `/tickets/3` 200; `/logs`, `/traces`, `/activity`, `/payments`, `/investigations` and `/openapi.json` 404; `POST /api/tickets` and `POST /tickets/new` 403 `READ_ONLY`; demo ticket detail renders no write forms.
+- Screenshots in `docs/screenshots/` refreshed from the local lab on 25 December 2026, with `overview.png` added.
+- Not re-run after the redesign: the Postman collection, `db.validate` and `verify_tracker.py`. The redesign changed read paths and added optional SLA response fields; no write route or database query was altered.

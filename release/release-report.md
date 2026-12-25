@@ -19,7 +19,7 @@ evidence in this report. The owner can overrule it.
 | Templates | Incident ticket, acknowledgement, investigation, escalation, root cause, customer reply, handover, knowledge base | `templates/` |
 | QA and release set | Test plan, case register, regression checklist, defect template, rollback plan, post-release checklist | `release/` |
 | Hosting readiness | Provider comparison with verified limits, deployment steps, smoke test checklist, backup and recovery | `deployment/` |
-| **One investigated case, end to end** | **A real defect from the inherited Project 2 code, investigated with real evidence, fixed, covered by a regression test, and released with the full document chain.** | **`investigations/`, `release/defect-report-DEF-001.md`** |
+| **One investigated case, end to end** | **A real defect from the inherited LogTrail code, investigated with real evidence, fixed, covered by a regression test, and released with the full document chain.** | **`investigations/`, `release/defect-report-DEF-001.md`** |
 
 ## The case in this release: RCA-001
 
@@ -83,6 +83,18 @@ failure window.
 | `python -m mypy app db scripts` | Success: no issues found in 26 source files |
 | Browser check of `/tickets`, `/tickets/13` and `/investigations` | All three render, no console messages |
 
+**Post-release update, 25 December 2026.** The report above is the 23 December
+release record. After it, a read-only demonstration was deployed to Railway
+and the dashboard was redesigned around SLA risk. Re-verification on 25
+December: **63 tests passed** in 14.20 s, `ruff check`, `ruff format --check`
+(87 files) and `mypy app db scripts` are clean, and the live demo passed HTTP
+and browser checks at 1440 px and 390 px. Details are in
+[docs/verification.md](../docs/verification.md) and
+[deployment/railway.md](../deployment/railway.md). The Postman collection,
+`db.validate` and `verify_tracker.py` were not re-run after the redesign. The
+original "nothing was deployed" statement below was true when the report was
+written and is superseded by this paragraph.
+
 Three defects were found and fixed while preparing this release.
 
 1. **DEF-001, the booking timeout.** The inherited database layer, described
@@ -121,7 +133,7 @@ image.
 | The tracker and the application are compared at one reference timestamp | The workbook uses a fixed `As of (UTC)` cell so a demonstration is reproducible. The application uses the real clock. They agree at the same instant and drift apart over time. | Accepted and documented in the workbook instructions. |
 | The seeded practice tickets are dated relative to the moment the seed runs | Re-seeding produces different timestamps. The stays keep a fixed seed and are repeatable relative to the IST seed date. The RCA-001 ticket keeps its fixed investigation dates, because they record a real event. | Accepted. |
 | There is no authentication | The public demonstration is safe only because `APP_MODE=demo` refuses every write and the private routes return 404. | Mitigated, verified in `tests/test_tickets.py::test_demo_mode_refuses_writes`. |
-| The free hosting tier holds a 0.5 GB volume | The full 50,000 stay dataset does not fit it. The demonstration uses `SEED_STAYS=2000`. | Documented in `deployment/README.md`. |
+| The free hosting tier holds a 0.5 GB volume | The local MySQL directory for the full 50,000 stays measured about 246 MB, which fits with limited headroom. The live demo uses `SEED_STAYS=50000`; a larger dataset would not fit. | Documented in `deployment/railway.md`. |
 | The ticket table has no secondary index | Ticket search by reference or title is a scan. The dataset is small, and SPEC.md keeps indexing for Project 1. | Accepted for now. |
 | The workbook needs Excel to rebuild the pivot tables | `scripts/build_tracker.py` writes the workbook and `scripts/add_pivot.ps1` adds the pivot tables in Excel. A machine without Excel keeps the formulas but not the pivots. | Documented. |
 

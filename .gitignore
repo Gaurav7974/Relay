@@ -7,4 +7,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.playwright-mcp/
+.idea/
+.vscode/
+backup-*.sql
+.DS_Store
 Thumbs.db
