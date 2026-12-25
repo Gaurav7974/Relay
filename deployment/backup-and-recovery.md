@@ -23,7 +23,7 @@ Run these before any work that touches the local database.
 ### 1. The database
 
 ```powershell
-docker compose exec -T mysql mysqldump -u desk -p$env:DB_PASSWORD --single-transaction --routines --triggers harbor > backup-harbor.sql
+docker compose exec -T mysql mysqldump -u desk -p$env:DB_PASSWORD --single-transaction --routines --triggers harbor > backup-relay.sql
 ```
 
 `--single-transaction` keeps the dump consistent without locking the tables.
@@ -50,7 +50,7 @@ log lines are only meaningful together with the queries that produced them.
 ```powershell
 docker compose down
 docker compose up -d --wait
-Get-Content backup-harbor.sql | docker compose exec -T mysql mysql -u desk -p$env:DB_PASSWORD harbor
+Get-Content backup-relay.sql | docker compose exec -T mysql mysql -u desk -p$env:DB_PASSWORD harbor
 ```
 
 Then check the restore rather than trusting it:

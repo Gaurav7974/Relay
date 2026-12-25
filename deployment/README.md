@@ -5,9 +5,11 @@ demonstration. This page records what each provider actually offers, checked
 against its own documentation, and what the public demonstration is allowed to
 do.
 
-Nothing has been deployed. No account has been created and no paid resource has
-been started. Choosing a provider and authorising a deployment is the owner's
-decision.
+The read-only demonstration is live at
+[relay-production-e2fcf68b.up.railway.app](https://relay-production-e2fcf68b.up.railway.app).
+It was deployed with the owner's Railway CLI account on the Trial plan; the
+steps and observed results are in [railway.md](railway.md). The provider
+comparison below still records what each platform offers.
 
 ## What the demonstration needs
 

@@ -16,7 +16,7 @@ This is a local training environment. Both published ports bind to 127.0.0.1. Th
 
 For a hosted demonstration use synthetic data only, APP_MODE=demo and LOG_TARGET=stdout. Keep the database private, use separate deployment credentials and serve only the app behind TLS. Disable proxy query-string logging. Use a read-only data account after provisioning the schema independently. Start with `uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log` when the schema is preinstalled. Debug mode is off. GET /health checks database access. No route changes gateway configuration.
 
-There is no authentication, public rate limiting or durable log retention in this lab. Do not expose lab mode to the internet. Nothing has been deployed.
+There is no authentication, public rate limiting or durable log retention in this lab. Do not expose lab mode to the internet. A read-only demo is live on Railway at https://relay-production-e2fcf68b.up.railway.app; see [deployment/railway.md](deployment/railway.md) for its setup and checks.
 
 ## The hosting decision
 

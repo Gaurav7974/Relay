@@ -1,86 +1,116 @@
 # Deploying the demonstration to Railway
 
-The steps below describe a Railway deployment of the read-only demonstration.
-They have not been executed. The owner has to create the account, confirm the
-cost and start the deployment.
+The read-only demonstration is live on Railway:
 
-Railway was chosen because its Free plan covers the three things this
-application needs at once: Docker, a persistent MySQL 8 and a no credit card
-tier. The limits are listed in [README.md](README.md).
+**https://relay-production-e2fcf68b.up.railway.app**
 
-## 1. Create the project
+It was first deployed on 24 December 2026 and redeployed on 25 December 2026
+with the redesigned dashboard, using the Railway CLI from the local source
+tree. The source is published at
+[github.com/Gaurav7974/Relay](https://github.com/Gaurav7974/Relay). The
+workspace is on Railway's Trial plan, so the deployment uses one container and
+the 0.5 GB volume limit. See [README.md](README.md) for the provider
+comparison and the Free plan's limits.
 
-1. Create a Railway account and a project named `harbor-desk-demo`.
-2. Add a **MySQL** service to the project. On the Free plan it is a single-node
-   database with a 0.5 GB volume.
-3. Railway generates a `MYSQL_URL` variable for the database service. The
-   application needs the parts separately, so read `MYSQL_HOST`, `MYSQL_PORT`,
-   `MYSQL_USER`, `MYSQL_PASSWORD` and `MYSQL_DATABASE` from the MySQL service's
-   variables.
+## How it is packaged
 
-## 2. Add the application
+The workspace's plan rejected a second service (`Free plan resource provision
+limit exceeded`), so MySQL and Relay share one container. The pieces are:
 
-1. Create a service from the repository and point the build at the `Dockerfile`
-   in this folder.
-2. The Dockerfile installs the requirements, copies `app`, `db`, `tests` and
-   `scripts`, and starts the application with `python -m db.init` followed by
-   uvicorn. The schema is therefore installed on every start.
-3. The service needs the environment variables from
-   [demo.env.example](demo.env.example).
+- `deployment/railway/Dockerfile`: Ubuntu 24.04 with MySQL 8.0 and Python 3.12.
+- `deployment/railway/entrypoint.sh`: starts MySQL on `127.0.0.1:3306`, creates
+  the `harbor` database and the `desk` user from `DB_PASSWORD`, applies
+  `db/schema.sql`, seeds only when `reservations` is empty, then starts
+  uvicorn on `$PORT`.
+- `.dockerignore`: allows `deployment/railway/**` into the build context. The
+  image still contains only `app/`, `db/` and the entrypoint, so no
+  investigation worksheet, tracker or release document is published.
 
-| Variable | Value for the demonstration | Why |
+MySQL is bound to loopback inside the container and is never exposed publicly.
+The Railway volume is mounted at `/var/lib/mysql`.
+
+| Setting | Value |
+|---|---|
+| Project | `relay-demo` |
+| Service | `relay` |
+| Public domain | `https://relay-production-e2fcf68b.up.railway.app` |
+| Volume | 0.5 GB at `/var/lib/mysql` |
+| Build | Dockerfile at `deployment/railway/Dockerfile` |
+| Health check | HTTP `GET /health`, 300 second window |
+
+## Variables set on the service
+
+| Variable | Value | Why |
 |---|---|---|
-| `DB_HOST` | The MySQL service host | Railway private networking |
-| `DB_PORT` | `3306` | The internal MySQL port |
-| `DB_PASSWORD` | From the MySQL service | The application's database user |
-| `DB_NAME` | `harbor` | The database created by the MySQL service |
 | `APP_MODE` | `demo` | Refuses every write and hides the private pages |
 | `LOG_TARGET` | `stdout` | The platform collects the log stream |
 | `GATEWAY_MODE` | `success` | The mock gateway behaves normally |
 | `GATEWAY_DELAY_MS` | `0` | No artificial latency |
-| `SEED_STAYS` | `2000` | Fits the 0.5 GB Free plan volume |
+| `DB_HOST` | `127.0.0.1` | MySQL runs inside the same container |
+| `DB_PORT` | `3306` | Internal MySQL port |
+| `DB_NAME` | `harbor` | Application database |
+| `DB_PASSWORD` | random 48-character hex value | Generated for this deployment and stored only in Railway; it is not in the repository |
+| `SEED_STAYS` | `50000` | Full demonstration dataset; the local MySQL directory measured about 246 MB |
+| `PORT` | `8000` | Port uvicorn listens on inside the container |
+| `RAILWAY_DOCKERFILE_PATH` | `deployment/railway/Dockerfile` | Tells Railway to build the all-in-one image |
 
-The application user only needs the application database. Do not reuse the
-MySQL root password, and do not put any password in the repository.
+## What was checked
 
-## 3. Load the demonstration data
+Checks run against the live URL on 25 December 2026, after the redesign:
 
-Seed once from a local shell or from a one-off job, not on every start. The
-seed refuses to overwrite an existing database, so it is safe to run twice.
+| Check | Result |
+|---|---|
+| `GET /health` | 200 `{"status":"ok","database":"ok","mode":"demo"}` |
+| `GET /`, `/tickets?sla=breached`, `/tickets/3` | 200 |
+| `GET /logs`, `/traces`, `/activity`, `/payments`, `/investigations`, `/openapi.json` | 404 |
+| `POST /api/tickets`, `POST /tickets/new` | 403 `READ_ONLY` |
+| Browser (Chrome): overview, `/tickets?sla=breached`, `/tickets/3` at 1440 px and 390 px | Support desk counts and queue rendered; Breached chip current; SLA progress bars on ticket detail; no write forms in demo; zero console errors; no horizontal overflow |
+
+Checks run against the live URL on 24 December 2026:
+
+| Check | Result |
+|---|---|
+| `GET /health` | 200 `{"status":"ok","database":"ok","mode":"demo"}` |
+| `GET /`, `/reservations`, `/tickets`, `/tickets/13` | 200 |
+| `GET /api/tickets`, `/api/tickets/13`, `/api/rooms/availability?check_in=2026-12-24&check_out=2026-12-26` | 200 |
+| `GET /logs`, `/traces`, `/activity`, `/payments`, `/investigations`, `/openapi.json`, `/docs` | 404 |
+| `POST /api/tickets`, `POST /api/guests` | 403 `READ_ONLY` |
+| Browser (Chrome): overview, tickets list | Rendered with seeded data: length-of-stay counts and 13 tickets including `TK-SYN003` |
+
+The deployment log shows `Created 50000 stays`, `Created 12 synthetic practice
+tickets` and `Created 1 investigated case tickets`, then uvicorn serving on port
+8000. A local run of the same image also confirmed that data persists across a
+container restart (the second start logged `Existing seed data found; skipping
+seed`) and stayed under 250 MiB of memory.
+
+## Redeploying
+
+From the `relay` directory with the Railway CLI linked to the project:
 
 ```
-docker compose exec app python -m db.seed
-docker compose exec app python -m db.validate
+railway up -s relay -e production --detach -m "Relay read-only demo"
+railway logs <deployment-id> -d -s relay -e production
 ```
 
-For the demonstration database, run the same two commands against the hosted
-database with the hosted credentials and `SEED_STAYS=2000`. The seed prints how
-many stays and practice tickets it created, and `db.validate` reports that the
-seeded data obeys every business rule.
+If the volume is empty, the entrypoint initialises MySQL and seeds it;
+existing data is never overwritten because the seed is skipped when
+`reservations` has rows. The same image can be built locally with:
 
-## 4. Health check
-
-The container health check calls `GET /health`, which returns 503 when the
-database cannot be reached. Use the same path for the platform health check and
-for the deployment gate.
-
-```json
-{"status":"ok","database":"ok","mode":"demo"}
+```
+docker build -f deployment/railway/Dockerfile -t relay-railway-demo:local .
 ```
 
-## 5. Public address and HTTPS
+## Limits and rollback
 
-Railway gives the service a `*.up.railway.app` address with HTTPS on the Free
-plan. A custom domain is a Trial feature, so the demonstration keeps the
-Railway address unless the account is on a plan that includes domains.
-
-## 6. Before announcing it
-
-Run [smoke-test-checklist.md](smoke-test-checklist.md) and record the result.
-The demonstration must not be announced while any write route still succeeds.
-
-## Rollback
-
-The rollback procedure is in [backup-and-recovery.md](backup-and-recovery.md).
-For this application the code rollback is a redeploy of the previous source
-revision, because the demonstration database holds nothing that a guest needs.
+- The Trial credit is limited and expires; check the workspace's usage before
+  relying on the demo staying up. If the credit runs out, Railway stops the
+  service and the URL returns an error until the workspace is upgraded or
+  the deployment is moved.
+- Because both processes share one container, a MySQL crash stops the
+  container; Railway restarts it on failure (3 retries configured).
+- The rollback procedure is in
+  [backup-and-recovery.md](backup-and-recovery.md). A code rollback is a
+  redeploy of the previous image; the demonstration database holds only
+  synthetic data.
+- The service has no authentication, public rate limiting or durable log
+  retention. Keep `APP_MODE=demo`; never expose the lab mode or MySQL.

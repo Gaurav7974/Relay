@@ -4,4 +4,5 @@
 !db/**
 !tests/**
 !scripts/**
+!deployment/railway/**
 **/__pycache__/
