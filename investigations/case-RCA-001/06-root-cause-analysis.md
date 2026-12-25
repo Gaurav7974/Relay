@@ -80,7 +80,7 @@ booking that contends for a busy room row would have met the same failure.
 7. The middleware in `app/main.py` caught what was left and answered HTTP 500
    with `INTERNAL_ERROR` and the message "Unexpected application error".
 
-The rule that was broken is in SPEC.md section 13: a request that cannot
+The expected behaviour is that a request that cannot
 proceed because another request holds the same record should be answered with
 a clear, retryable conflict, which the application already does in
 `app/db.py:lock_key()` with HTTP 409 and the code `BUSY`.
@@ -154,7 +154,7 @@ and reported 38 mismatches. Both sides have to read the same database.
 
 The failing transaction blocked on the first statement of the booking
 transaction and never reached the insert, so it could not have written
-anything. The check is in `release/data-correction-checklist.md`.
+anything. The database checks found no booking written during the failure window.
 
 ## Fix
 

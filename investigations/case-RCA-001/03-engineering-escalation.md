@@ -8,8 +8,7 @@
 
 ## Environment
 
-- Branch or version: Project 3, the Relay application as inherited from
-  Project 2. The investigation and the fix are both in Project 3.
+- Application: Relay, using the booking and payment foundation from LogTrail.
 - Database: MySQL 8.0 in Docker, project `harbor-p3`. The reproduction runs
   against the disposable database `harbor_test` in the container
   `harbor-rca002`, so the demonstration data is not touched.
@@ -45,8 +44,8 @@ A booking that cannot get the room lock because another request holds it
 should fail quickly, with a clear and retryable answer, and the log should say
 what the database actually refused.
 
-The rule is in SPEC.md section 13 for the answer the application already
-gives to contention in `app/db.py:lock_key()`: HTTP 409 with the code `BUSY`
+The expected response follows the handling the application already
+uses for contention in `app/db.py:lock_key()`: HTTP 409 with the code `BUSY`
 and the message "Request already in progress". The same shape should be used
 here.
 

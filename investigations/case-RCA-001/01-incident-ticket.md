@@ -17,7 +17,7 @@ tracker reads the same row.
 P1, not P2, because the booking function was blocked for a guest standing at
 the counter: the request held the screen for 30 seconds and then failed with
 an error the front desk could not explain or recover from in front of the
-guest. The rule in SPEC.md section 13 makes a blocked booking P1.
+guest. The lab SLA policy classifies a blocked booking as P1.
 
 It is not a P0. No money moved, no booking was created, and no other record
 was damaged: the transaction blocked on its first statement and never reached
@@ -52,8 +52,8 @@ guest was waiting at the desk."
   `6fa5182f91754e6db881430875628cdd` (failing),
   `5afaa78c6a274a9781148875fad8cded` and `7bd33a1cfb384e0eb7576577151f963c`
   (verified).
-- Related tickets: RCA-001 is the only ticket for this defect. The other two
-  Project 2 cases, RCA-002 and RCA-003, are still open in the tracker.
+- Related tickets: RCA-001 is the only ticket for this defect. The
+  duplicate-payment and gateway-timeout scenarios are outside this incident.
 - Investigation: `investigations/RCA-001.md`.
 
 ## Next step and owner

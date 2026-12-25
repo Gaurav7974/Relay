@@ -10,10 +10,10 @@
 | Ticket | Priority | Status | SLA state | Owner | Next action | Deadline |
 |---|---|---|---|---|---|---|
 | RCA-001 | P1 | RESOLVED | Response met, resolution met | S. Menon | Close the ticket after the guest confirms the dates | Guest reply, then close |
-| RCA-002 | P2 | Not raised | Not started | Unassigned | Raise it and work the duplicate-payment case from Project 2 | Not set |
-| RCA-003 | P1 | Not raised | Not started | Unassigned | Raise it and work the gateway-timeout case from Project 2 | Not set |
+| RCA-002 | P2 | Not raised | Not started | Unassigned | Raise it and work the duplicate-payment scenario | Not set |
+| RCA-003 | P1 | Not raised | Not started | Unassigned | Raise it and work the gateway-timeout scenario | Not set |
 
-RCA-002 and RCA-003 are the two Project 2 cases still marked "not raised" in
+RCA-002 and RCA-003 are practice scenarios marked "not raised" in
 the tracker. They are worksheets, not tickets: there is no ticket row for
 them yet.
 

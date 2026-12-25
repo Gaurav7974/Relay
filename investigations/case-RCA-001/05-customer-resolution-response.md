@@ -77,4 +77,4 @@ support after 23 December 2026.
 - The guest's booking status is `PENDING`. It becomes `CONFIRMED` when the
   payment is taken, which is the normal flow and not part of this defect.
 - The defect was a failure in the booking path, so no data correction was
-  needed. See `release/data-correction-checklist.md`.
+  needed. The investigation confirmed that no data correction was needed.

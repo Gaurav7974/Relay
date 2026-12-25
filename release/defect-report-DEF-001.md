@@ -16,7 +16,7 @@ the application log recorded no database error for it.
 
 ## Environment
 
-- Branch or version: Project 3, the Relay application
+- Application: Relay
   inherited from LogTrail. The defect is in the inherited code.
 - Database and dataset: MySQL 8.0 in Docker, project `harbor-p3`. The
   reproduction used the disposable database `harbor_test` in the container
@@ -49,7 +49,7 @@ the application log recorded no database error for it.
 
 ## Expected
 
-The rule is in SPEC.md section 13. A request that cannot proceed because
+The expected behaviour is that a request that cannot proceed because
 another request holds the same record is answered with HTTP 409 and the code
 `BUSY`, which is what `app/db.py:lock_key()` already does for the payment
 path. It should also fail in seconds rather than in half a minute, and the
@@ -143,9 +143,8 @@ Before the fix: 5 failed, 5 passed, 95.66 s. After the fix: 5 passed, 7.39 s.
 
 ## Data correction
 
-None. The failing transaction never reached the insert, and the check in
-`release/data-correction-checklist.md` confirms that no row was written in the
-failure window. Nothing in the demonstration data is wrong and nothing needs
+None. The failing transaction never reached the insert. Database checks
+confirmed that no row was written in the failure window. Nothing in the demonstration data is wrong and nothing needs
 to be changed.
 
 ## Verification after the fix
@@ -160,6 +159,5 @@ to be changed.
 
 ## Closed by
 
-S. Menon, 23 December 2026, in the Project 3 release "ticket to release",
-which carries this fix. The ticket stays open until the guest confirms the
+S. Menon, 23 December 2026, in the Relay lab release, which carries this fix. The ticket stays open until the guest confirms the
 dates on `HD-5CB9D474E6`.
